@@ -1,0 +1,109 @@
+{
+  "products": [
+    {
+      "id": "prod-1",
+      "name": "Hederment",
+      "slug": "hederment",
+      "description": "Handcrafted premium quality crochet headband. Warm, stylish, and perfect for any occasion.",
+      "longDescription": "Add an artisan touch to your look with this intricately handcrafted crochet headband. Made from high-quality natural yarn for comfort and style.",
+      "price": 0.00,
+      "stockQuantity": 10,
+      "sku": "CD-HB-HEDER",
+      "image": "/images/product_headband.png",
+      "images": [
+        "/images/product_headband.png"
+      ],
+      "category": "Headbands",
+      "rating": 4.8,
+      "reviewsCount": 24,
+      "material": "100% Organic Cotton",
+      "dimensions": "One Size",
+      "careInstructions": "Hand wash only",
+      "isActive": true,
+      "tags": [
+        "headband",
+        "artisan",
+        "cotton",
+        "cozy"
+      ]
+    },
+    {
+      "id": "prod-2",
+      "name": "Egrroches",
+      "slug": "egrroches",
+      "description": "Elegant handcrafted round crochet drop earrings.",
+      "longDescription": "A beautiful pair of lightweight round crochet drop earrings featuring warm ochre and yellow tones. Crafted with precision for a unique boho-chic statement.",
+      "price": 15.50,
+      "stockQuantity": 15,
+      "sku": "CD-ER-EGRRO",
+      "image": "/images/product_earrings.png",
+      "images": [
+        "/images/product_earrings.png"
+      ],
+      "category": "Jewelry",
+      "rating": 4.7,
+      "reviewsCount": 12,
+      "material": "Mercerized Cotton & Brass hoops",
+      "dimensions": "2 inches",
+      "careInstructions": "Keep away from water",
+      "isActive": true,
+      "tags": [
+        "earrings",
+        "jewelry",
+        "boho",
+        "chic"
+      ]
+    },
+    {
+      "id": "prod-3",
+      "name": "Barrettes",
+      "slug": "barrettes",
+      "description": "Handcrafted dark brown crochet bow hair clip.",
+      "longDescription": "A classic brown crochet bow hair clip, double-stitched for durability. Elegant and charming accessory for styling your hair.",
+      "price": 110.00,
+      "stockQuantity": 8,
+      "sku": "CD-HC-BARR",
+      "image": "/images/product_bow_clip.png",
+      "images": [
+        "/images/product_bow_clip.png"
+      ],
+      "category": "Accessories",
+      "rating": 4.9,
+      "reviewsCount": 18,
+      "material": "Premium Acrylic Yarn & Steel clip",
+      "dimensions": "4 inches",
+      "careInstructions": "Wipe with a damp cloth",
+      "isActive": true,
+      "tags": [
+        "barrette",
+        "bow",
+        "clip",
+        "hair"
+      ]
+    }
+  ],
+  "orders": [],
+  "reviews": [
+    {
+      "id": "rev-1",
+      "productId": "prod-1",
+      "authorName": "Amina K.",
+      "rating": 5,
+      "title": "Absolutely beautiful!",
+      "content": "The quality exceeded my expectations. Elegant headband, highly recommend!",
+      "isApproved": true,
+      "createdAt": "2026-07-26T20:51:13.996Z"
+    },
+    {
+      "id": "rev-2",
+      "productId": "prod-2",
+      "authorName": "Saad A.",
+      "rating": 5,
+      "title": "Stunning details!",
+      "content": "Beautiful crochet work, incredibly lightweight earrings. Got many compliments.",
+      "isApproved": true,
+      "createdAt": "2026-07-23T20:51:13.996Z"
+    }
+  ],
+  "inquiries": []
+}

@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+import { ShoppingCart, Edit, Info, Eye, Check } from 'lucide-react';
+
+interface OrderItem {
+  productId: string;
+  name: string;
+  quantity: number;
+  price: number;
+  image: string;
+}
+
+interface Order {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  street: string;
+  city: string;
+  postalCode: string;
+  shippingMethod: string;
+  paymentMethod: string;
+  paymentStatus: string;
+  status: string;
+  subtotal: number;
+  shippingCost: number;
+  totalAmount: number;
+  items: OrderItem[];
+  createdAt: string;
+}
+
+export default function AdminOrders() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = () => {
+    setLoading(true);
+    fetch('/api/orders')
+      .then((res) => res.json())
+      .then((data) => {
+        setOrders(data);
+        setLoading(false);
+      })
+      .catch((err) => console.error(err));
+  };
+
+  const handleStatusChange = async (orderId: string, newStatus: string) => {
+    try {
+      const res = await fetch(`/api/orders/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        setOrders(
+          orders.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+        );
+        if (selectedOrder?.id === orderId) {
+          setSelectedOrder({ ...selectedOrder, status: newStatus });
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  if (loading) return <div className="text-center py-20">Loading orders...</div>;
+
+  return (
+    <div className="space-y-10">
+      <div>
+        <h1 className="text-3xl font-serif font-bold text-gray-900 mb-2">Order Management</h1>
+        <p className="text-sm text-gray-500">Track and fulfill customer purchases.</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Orders List */}
+        <div className="lg:col-span-2 bg-white rounded-3xl border border-gray-200/80 shadow-premium overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 bg-gray-50 text-gray-500 font-bold">
+                  <th className="p-6">Order</th>
+                  <th className="p-6">Customer</th>
+                  <th className="p-6">Date</th>
+                  <th className="p-6 text-right">Total</th>
+                  <th className="p-6">Status</th>
+                  <th className="p-6 text-center">Detail</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="text-center p-12 text-gray-500 italic">No orders received yet.</td>
+                  </tr>
+                ) : (
+                  orders.map((order) => (
+                    <tr key={order.id} className="border-b border-gray-100 last:border-none text-gray-700 hover:bg-gray-55/30">
+                      <td className="p-6 font-bold text-gray-900 text-xs font-mono">{order.orderNumber}</td>
+                      <td className="p-6">
+                        <span className="font-semibold block text-gray-900">{order.customerName}</span>
+                        <span className="text-xs text-gray-500">{order.customerPhone}</span>
+                      </td>
+                      <td className="p-6 text-xs">{new Date(order.createdAt).toLocaleDateString()}</td>
+                      <td className="p-6 text-right font-semibold">Rs. {order.totalAmount.toLocaleString()}</td>
+                      <td className="p-6">
+                        <select
+                          value={order.status.toLowerCase()}
+                          onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                          className="bg-card border border-border px-3 py-1.5 rounded-xl text-xs focus:outline-none focus:border-primary capitalize font-medium text-gray-800"
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="processing">Processing</option>
+                          <option value="shipped">Shipped</option>
+                          <option value="delivered">Delivered</option>
+                        </select>
+                      </td>
+                      <td className="p-6 text-center">
+                        <button
+                          onClick={() => setSelectedOrder(order)}
+                          className="p-2 bg-gray-50 hover:bg-primary/10 text-gray-600 hover:text-primary rounded-xl transition-smooth"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Order Details Panel */}
+        <div className="lg:col-span-1">
+          {selectedOrder ? (
+            <div className="bg-white border border-gray-250 rounded-3xl p-6 shadow-premium space-y-6">
+              <div className="flex justify-between items-center pb-4 border-b border-gray-100">
+                <div>
+                  <h2 className="font-serif font-bold text-lg text-gray-900">{selectedOrder.orderNumber}</h2>
+                  <span className="text-xs text-gray-500">{new Date(selectedOrder.createdAt).toLocaleString()}</span>
+                </div>
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary capitalize">
+                  {selectedOrder.status}
+                </span>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-xs text-gray-400 uppercase mb-2">Customer Details</h3>
+                <p className="font-bold text-sm text-gray-900">{selectedOrder.customerName}</p>
+                <p className="text-xs text-gray-600 mt-0.5">{selectedOrder.customerEmail}</p>
+                <p className="text-xs text-gray-600">{selectedOrder.customerPhone}</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-xs text-gray-400 uppercase mb-2">Shipping Address</h3>
+                <p className="text-sm text-gray-700 leading-relaxed">{selectedOrder.street}</p>
+                <p className="text-sm text-gray-700">{selectedOrder.city}, {selectedOrder.postalCode}</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-xs text-gray-400 uppercase mb-2">Payment Info</h3>
+                <p className="text-sm text-gray-700 capitalize font-medium">{selectedOrder.paymentMethod} wallet</p>
+                <p className="text-xs font-semibold text-green-600 mt-1 capitalize">{selectedOrder.paymentStatus} status</p>
+              </div>
+
+              <div className="border-t border-gray-100 pt-4">
+                <h3 className="font-bold text-xs text-gray-400 uppercase mb-4">Cart Items</h3>
+                <div className="space-y-3">
+                  {selectedOrder.items.map((item) => (
+                    <div key={item.productId} className="flex justify-between items-center text-xs">
+                      <div>
+                        <span className="font-bold text-gray-900 block">{item.name}</span>
+                        <span className="text-gray-500">Qty: {item.quantity}</span>
+                      </div>
+                      <span className="font-semibold text-gray-900">Rs. {(item.price * item.quantity).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t border-gray-100 pt-4 text-sm space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Subtotal</span>
+                  <span className="font-semibold text-gray-900">Rs. {selectedOrder.subtotal.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Shipping</span>
+                  <span className="font-semibold text-gray-900">Rs. {selectedOrder.shippingCost.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-base font-bold border-t border-gray-100 pt-3">
+                  <span>Grand Total</span>
+                  <span className="font-serif">Rs. {selectedOrder.totalAmount.toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-card border border-border border-dashed rounded-3xl p-10 text-center text-gray-500 italic">
+              Select an order to view full receipts and details here.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
