@@ -26,114 +26,131 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 w-full z-55 flex justify-center transition-all duration-500 ease-in-out ${
-        isScrolled ? "py-4" : "py-0"
-      }`}
-    >
-      <div
-        className={`w-full transition-all duration-500 ease-in-out ${
-          isScrolled
-            ? "max-w-5xl rounded-full bg-white/75 backdrop-blur-md border border-border/60 shadow-premium px-6 h-14 mx-4"
-            : "max-w-7xl rounded-none bg-transparent border-b border-transparent px-4 sm:px-6 lg:px-8 h-20 mx-0"
-        }`}
-      >
-        <div className="flex justify-between items-center h-full">
-          <div className="flex items-center">
-            <Link href="/" className="flex flex-col leading-none select-none group">
-              <span className="font-serif text-[11px] tracking-[0.25em] uppercase text-primary transition-smooth font-medium">Crochet</span>
-              <span className="font-serif text-lg font-bold tracking-widest text-foreground uppercase mt-0.5">Dwell</span>
-            </Link>
-          </div>
-
-          <div className="hidden md:flex space-x-8 items-center">
-            <Link href="/" className="text-gray-700 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
-              Home
-            </Link>
-            <Link href="/shop" className="text-gray-700 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
-              Shop
-            </Link>
-            <Link href="/about" className="text-gray-700 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
-              About
-            </Link>
-            <Link href="/contact" className="text-gray-700 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
-              Contact
-            </Link>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            <Link href="/wishlist" className="relative text-gray-700 hover:text-primary transition-smooth">
-              <Heart className="w-5 h-5" />
-              {wishlistItems.length > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {wishlistItems.length}
-                </span>
-              )}
-            </Link>
-
-            <Link href="/cart" className="relative text-gray-700 hover:text-primary transition-smooth">
-              <ShoppingBag className="w-5 h-5" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-
-            <Link href="/login" className="text-gray-700 hover:text-primary transition-smooth">
-              <User className="w-5 h-5" />
-            </Link>
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden text-gray-700 hover:text-primary"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
+    <>
+      {/* Top Announcement Bar */}
+      <div className="w-full bg-[#1E1B4B] text-white py-2 text-center text-xs font-semibold tracking-wider flex items-center justify-center gap-1.5 select-none fixed top-0 left-0 right-0 z-50">
+        <span className="text-[10px]">✦</span> Handmade with love. Just for you.
       </div>
 
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="absolute top-full left-4 right-4 bg-background/95 border border-border/80 rounded-2xl mt-2 px-4 py-3 space-y-2 shadow-lg md:hidden">
-          <Link
-            href="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-[#FAF5EF] hover:text-primary"
-          >
-            Home
-          </Link>
-          <Link
-            href="/shop"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-[#FAF5EF] hover:text-primary"
-          >
-            Shop
-          </Link>
-          <Link
-            href="/about"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-[#FAF5EF] hover:text-primary"
-          >
-            About
-          </Link>
-          <Link
-            href="/contact"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-[#FAF5EF] hover:text-primary"
-          >
-            Contact
-          </Link>
-          <Link
-            href="/login"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-[#FAF5EF] hover:text-primary flex items-center gap-1"
-          >
-            <User className="w-4 h-4" /> Login
-          </Link>
+      <nav
+        className={`fixed left-0 right-0 w-full z-45 flex justify-center transition-all duration-500 ease-in-out ${
+          isScrolled ? "top-0 py-3" : "top-9 py-0"
+        }`}
+      >
+        <div
+          className={`w-full transition-all duration-500 ease-in-out ${
+            isScrolled
+              ? "max-w-5xl rounded-full bg-card/75 backdrop-blur-md border border-border/60 shadow-premium px-6 h-14 mx-4"
+              : "max-w-7xl rounded-none bg-transparent border-b border-transparent px-4 sm:px-6 lg:px-8 h-20 mx-0"
+          }`}
+        >
+          <div className="flex justify-between items-center h-full">
+            <div className="flex items-center">
+              <Link href="/" className="flex flex-col leading-none select-none group">
+                <span className="font-serif text-lg font-bold tracking-widest text-foreground uppercase">Crochet Dwell</span>
+                <span className="font-serif text-[9px] tracking-[0.25em] uppercase text-accent transition-smooth font-semibold mt-1">Handmade with Love</span>
+              </Link>
+            </div>
+
+            <div className="hidden md:flex space-x-8 items-center">
+              <Link href="/" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+                Home
+              </Link>
+              <Link href="/shop" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+                Shop
+              </Link>
+              <Link href="/blog" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+                Blog
+              </Link>
+              <Link href="/about" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+                About Us
+              </Link>
+              <Link href="/contact" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+                Contact
+              </Link>
+            </div>
+
+            <div className="flex items-center space-x-4">
+              <Link href="/wishlist" className="relative text-foreground/80 hover:text-primary transition-smooth">
+                <Heart className="w-5 h-5" />
+                {wishlistItems.length > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {wishlistItems.length}
+                  </span>
+                )}
+              </Link>
+
+              <Link href="/cart" className="relative text-foreground/80 hover:text-primary transition-smooth">
+                <ShoppingBag className="w-5 h-5" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+
+              <Link href="/login" className="text-foreground/80 hover:text-primary transition-smooth">
+                <User className="w-5 h-5" />
+              </Link>
+
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden text-foreground/80 hover:text-primary"
+              >
+                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
+          </div>
         </div>
-      )}
-    </nav>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="absolute top-full left-4 right-4 bg-background/95 border border-border/80 rounded-2xl mt-2 px-4 py-3 space-y-2 shadow-lg md:hidden">
+            <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary"
+            >
+              Home
+            </Link>
+            <Link
+              href="/shop"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary"
+            >
+              Shop
+            </Link>
+            <Link
+              href="/blog"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary"
+            >
+              Blog
+            </Link>
+            <Link
+              href="/about"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary"
+            >
+              About Us
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary"
+            >
+              Contact
+            </Link>
+            <Link
+              href="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary flex items-center gap-1"
+            >
+              <User className="w-4 h-4" /> Login
+            </Link>
+          </div>
+        )}
+      </nav>
+    </>
   );
 }

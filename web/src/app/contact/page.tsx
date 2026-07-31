@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle2, Sparkles } from 'lucide-react';
 
 export default function Contact() {
   const [name, setName] = useState('');
@@ -45,66 +45,77 @@ export default function Contact() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="text-center max-w-3xl mx-auto mb-16">
-        <h1 className="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-4">Contact Us</h1>
-        <p className="text-gray-600">Have a question or want to order a custom crochet piece? Send us a message!</p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      {/* Page Header */}
+      <div className="mb-16 text-center lg:text-left">
+        <h1 className="text-4xl md:text-5xl font-serif font-light text-[#0E2147] mb-2">Contact Us</h1>
+        <div className="text-xs text-gray-500 font-light flex items-center justify-center lg:justify-start gap-2">
+          <a href="/" className="hover:text-primary">Home</a>
+          <span>/</span>
+          <span className="text-accent font-semibold">Contact</span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         {/* Info Sidebar */}
-        <div className="lg:col-span-1 space-y-8">
-          <div className="bg-card border border-border/50 rounded-3xl p-8 space-y-6">
-            <h2 className="text-xl font-serif font-bold text-gray-900 mb-4 pb-2 border-b border-border">Workshop Info</h2>
+        <div className="lg:col-span-4 space-y-6">
+          <div className="bg-card border border-border/30 rounded-3xl p-8 space-y-8 shadow-sm">
+            <h2 className="text-lg font-serif font-bold text-[#0E2147] mb-6">Get in Touch</h2>
             
             <div className="flex gap-4 items-start">
-              <Mail className="w-5 h-5 text-primary shrink-0 mt-1" />
+              <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/20">
+                <Mail className="w-4 h-4" />
+              </div>
               <div>
-                <h3 className="font-bold text-sm text-gray-900">Email</h3>
-                <p className="text-sm text-gray-600">hello@crochetdwell.pk</p>
-                <p className="text-xs text-gray-400">Response within 24 hours</p>
+                <h3 className="font-bold text-xs text-[#0E2147] uppercase tracking-wider">Email</h3>
+                <p className="text-sm text-gray-700 font-medium mt-1">hello@knotandshine.com</p>
+                <p className="text-[10px] text-gray-500 font-light mt-0.5">Response within 24 hours</p>
               </div>
             </div>
 
             <div className="flex gap-4 items-start">
-              <Phone className="w-5 h-5 text-primary shrink-0 mt-1" />
+              <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/20">
+                <Phone className="w-4 h-4" />
+              </div>
               <div>
-                <h3 className="font-bold text-sm text-gray-900">Phone</h3>
-                <p className="text-sm text-gray-600">+92-300-1234567</p>
-                <p className="text-xs text-gray-400">Mon-Sat, 9AM to 6PM</p>
+                <h3 className="font-bold text-xs text-[#0E2147] uppercase tracking-wider">Phone</h3>
+                <p className="text-sm text-gray-700 font-medium mt-1">+92 300 1234567</p>
+                <p className="text-[10px] text-gray-500 font-light mt-0.5">Mon-Sat, 9AM to 6PM</p>
               </div>
             </div>
 
             <div className="flex gap-4 items-start">
-              <MapPin className="w-5 h-5 text-primary shrink-0 mt-1" />
+              <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/20">
+                <MapPin className="w-4 h-4" />
+              </div>
               <div>
-                <h3 className="font-bold text-sm text-gray-900">Location</h3>
-                <p className="text-sm text-gray-600">Model Town, Faisalabad, Pakistan</p>
+                <h3 className="font-bold text-xs text-[#0E2147] uppercase tracking-wider">Location</h3>
+                <p className="text-sm text-gray-700 font-medium mt-1">Faisalabad, Pakistan</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-primary/5 border border-primary/10 rounded-3xl p-6 text-sm text-primary">
-            <h3 className="font-bold font-serif mb-2">Looking for a custom design?</h3>
-            <p className="leading-relaxed">
-              Select the <strong>"Custom Order"</strong> category in the form, specify your colors, dimensions, and styling needs, and we'll reach out with a quote!
+          <div className="bg-[#FAF2E6] border border-[#0E2147]/5 rounded-3xl p-6 text-xs text-[#0E2147]">
+            <h3 className="font-bold font-serif mb-2 text-sm">Looking for a custom design?</h3>
+            <p className="leading-relaxed font-light text-gray-750">
+              Select the <strong>"Custom Order Request"</strong> category in the form, specify your colors, dimensions, and styling needs, and we'll reach out with a quote!
             </p>
           </div>
         </div>
 
         {/* Contact Form */}
-        <div className="lg:col-span-2">
-          <div className="bg-white border border-gray-150 rounded-3xl p-8 shadow-premium">
+        <div className="lg:col-span-8">
+          <div className="bg-card border border-border/30 rounded-3xl p-8 shadow-sm">
             {success ? (
               <div className="text-center py-12">
-                <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
+                <CheckCircle2 className="w-12 h-12 text-[#9C7BA4] mx-auto mb-4" />
                 <h2 className="text-2xl font-serif font-bold text-gray-900 mb-2">Message Sent!</h2>
-                <p className="text-gray-600 mb-6 max-w-sm mx-auto">
-                  We have received your message and will get back to you shortly. Thank you for supporting local craft!
+                <p className="text-sm text-gray-600 mb-6 max-w-sm mx-auto font-light">
+                  We have received your message and will get back to you shortly. Thank you for supporting slow craft!
                 </p>
                 <button
                   onClick={() => setSuccess(false)}
-                  className="px-6 py-2 border border-border text-gray-700 hover:bg-gray-50 rounded-full text-sm font-semibold transition-smooth"
+                  className="px-6 py-2.5 border border-border text-gray-700 hover:bg-gray-50 rounded-full text-xs font-semibold transition-smooth"
                 >
                   Send another message
                 </button>
@@ -113,36 +124,36 @@ export default function Contact() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 mb-1">Your Name</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Your Name</label>
                     <input
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      placeholder="Jane Doe"
-                      className="w-full bg-card border border-border px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-primary"
+                      placeholder="Your Name"
+                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 mb-1">Email Address *</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Email Address *</label>
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      placeholder="jane@example.com"
-                      className="w-full bg-card border border-border px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-primary"
+                      placeholder="Email Address"
+                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 mb-1">Inquiry Category</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Inquiry Category</label>
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
-                      className="w-full bg-card border border-border px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-primary"
+                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary text-gray-700 font-semibold"
                     >
                       <option value="general">General Feedback</option>
                       <option value="product_question">Product Question</option>
@@ -151,36 +162,36 @@ export default function Contact() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-500 mb-1">Subject *</label>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Subject *</label>
                     <input
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       required
-                      placeholder="Inquiry about blanket colors"
-                      className="w-full bg-card border border-border px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-primary"
+                      placeholder="Subject"
+                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 mb-1">Message *</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">Your Message *</label>
                   <textarea
                     rows={5}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     required
-                    placeholder="Describe your request in detail..."
-                    className="w-full bg-card border border-border px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-primary"
+                    placeholder="Your Message"
+                    className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-gray-900 text-white rounded-full py-4 font-semibold hover:bg-primary transition-smooth disabled:opacity-50 flex items-center justify-center gap-2 shadow-premium"
+                  className="w-full bg-accent hover:bg-accent/90 text-primary-foreground rounded-full py-3.5 font-semibold transition-smooth disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm text-xs tracking-wider uppercase"
                 >
-                  <Send className="w-4 h-4" /> {submitting ? 'Sending...' : 'Send Message'}
+                  <Send className="w-3.5 h-3.5" /> {submitting ? 'Sending...' : 'Send Message'}
                 </button>
               </form>
             )}
@@ -188,55 +199,34 @@ export default function Contact() {
         </div>
       </div>
 
-      {/* FAQ & Support Information */}
-      <div className="mt-24 border-t border-border pt-16">
-        <div className="text-center max-w-xl mx-auto mb-12">
-          <h2 className="text-3xl font-serif font-bold text-gray-900 mb-2">Help & Guidelines</h2>
-          <p className="text-sm text-gray-500">Quick answers to common questions about orders, shipping, and custom designs.</p>
+      {/* Stay Connected (Newsletter) Split Container */}
+      <div className="bg-[#FAF2E6] border border-[#0E2147]/5 p-10 md:p-14 rounded-3xl shadow-sm mt-20 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div className="md:col-span-5 space-y-4">
+          <h2 className="text-2xl md:text-3xl font-serif font-light text-[#0E2147]">Stay Connected</h2>
+          <p className="text-xs text-gray-650 font-light max-w-sm">
+            Subscribe to get special offers, free giveaways, and once-in-a-lifetime deals.
+          </p>
+          <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed!'); }} className="flex items-center bg-[#FFFFFF] rounded-full overflow-hidden border border-[#0E2147]/10 p-1 w-full max-w-md">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              className="px-4 py-2 bg-transparent text-[#0E2147] text-xs focus:outline-none flex-grow placeholder-gray-400"
+              required
+            />
+            <button
+              type="submit"
+              className="bg-[#0E2147] hover:bg-[#0E2147]/90 text-[#F9EADA] px-5 py-2.5 rounded-full text-xs font-bold transition-smooth uppercase tracking-wider shrink-0"
+            >
+              Sign Up
+            </button>
+          </form>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          <div id="faq" className="space-y-6 scroll-mt-24">
-            <h3 className="text-lg font-serif font-bold text-gray-900 border-b border-border pb-3">FAQ</h3>
-            <div className="space-y-4 text-sm text-gray-700">
-              <div>
-                <h4 className="font-bold text-gray-900 mb-1">Do you take custom orders?</h4>
-                <p className="font-light leading-relaxed">Yes! Select "Custom Order Request" in the form above. Provide specifications like dimensions, yarn colors, or bead types, and our team will get back to you.</p>
-              </div>
-              <div>
-                <h4 className="font-bold text-gray-900 mb-1">How do I care for my crochet pieces?</h4>
-                <p className="font-light leading-relaxed">We recommend hand washing in cold water with mild detergent and laying flat to dry. Do not wring or use bleach to preserve stitch integrity.</p>
-              </div>
-            </div>
-          </div>
-
-          <div id="shipping" className="space-y-6 scroll-mt-24">
-            <h3 className="text-lg font-serif font-bold text-gray-900 border-b border-border pb-3">Shipping Info</h3>
-            <div className="space-y-4 text-sm text-gray-700">
-              <div>
-                <h4 className="font-bold text-gray-900 mb-1">What are the delivery areas?</h4>
-                <p className="font-light leading-relaxed">We deliver nationwide across Pakistan including Karachi, Lahore, Islamabad, Faisalabad, Peshawar, and Quetta.</p>
-              </div>
-              <div>
-                <h4 className="font-bold text-gray-900 mb-1">How long does shipping take?</h4>
-                <p className="font-light leading-relaxed">Standard orders are dispatched within 24-48 hours and arrive in 3-5 business days. Custom orders take 10-14 days to craft and ship.</p>
-              </div>
-            </div>
-          </div>
-
-          <div id="returns" className="space-y-6 scroll-mt-24">
-            <h3 className="text-lg font-serif font-bold text-gray-900 border-b border-border pb-3">Returns & Exchanges</h3>
-            <div className="space-y-4 text-sm text-gray-700">
-              <div>
-                <h4 className="font-bold text-gray-900 mb-1">What is your return policy?</h4>
-                <p className="font-light leading-relaxed">We accept returns of unused, unworn items in their original packaging within 14 days of delivery. Returns are free and processed as store credit.</p>
-              </div>
-              <div>
-                <h4 className="font-bold text-gray-900 mb-1">Are custom orders returnable?</h4>
-                <p className="font-light leading-relaxed">Because custom orders are custom-tailored to your specifications, they are final sale and cannot be returned unless they arrive damaged.</p>
-              </div>
-            </div>
-          </div>
+        <div className="md:col-span-7 h-48 rounded-2xl overflow-hidden border border-[#0E2147]/10 relative shadow-sm">
+          <img 
+            src="/images/contact_yarn.png" 
+            alt="Stay Connected Crochet Yarn" 
+            className="w-full h-full object-cover"
+          />
         </div>
       </div>
     </div>

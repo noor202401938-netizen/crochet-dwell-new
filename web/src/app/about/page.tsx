@@ -1,100 +1,109 @@
-import { Sparkles, Heart, Users, MapPin } from 'lucide-react';
+import { Sparkles, Heart, Star, ShieldCheck, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 
 export default function About() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
-      {/* Hero Header */}
-      <div className="text-center max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-6 border border-primary/20">
-          <Sparkles className="w-4 h-4" /> Every Stitch Tells a Story
-        </div>
-        <h1 className="text-4xl md:text-6xl font-serif font-bold text-gray-900 mb-6">About Crochet Dwell</h1>
-        <p className="text-lg md:text-xl text-gray-600 leading-relaxed font-light">
-          Where traditional craftsmanship meets contemporary design, crafted directly in the heart of Faisalabad, Pakistan.
-        </p>
-      </div>
-
-      {/* Narrative Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-8 border-y border-gray-150">
-        <div className="space-y-6">
-          <h2 id="our-story" className="text-3xl font-serif font-bold text-gray-900 scroll-mt-24">Our Humble Beginnings</h2>
-          <p className="text-gray-700 leading-relaxed">
-            Crochet Dwell was founded with a simple goal: to preserve the beautiful art of handmade crochet and beaded jewelry while creating sustainable opportunities for local women artisans in Faisalabad.
-          </p>
-          <p className="text-gray-700 leading-relaxed">
-            In a fast-paced world dominated by industrial factories, we choose to slow down. We believe that there is an irreplaceable magic in objects made by human hands—objects that carry the maker's care, time, and spirit.
-          </p>
-          <div className="p-4 bg-card rounded-2xl border border-border/50 text-xs italic text-gray-600">
-            "When you choose handmade, you're supporting a legacy of artistic heritage passed down through generations."
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-24">
+      {/* Hero Header Section (Split screen) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        {/* Left text editorial */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="text-xs text-gray-500 font-light flex items-center gap-2">
+            <a href="/" className="hover:text-primary">Home</a>
+            <span>/</span>
+            <span className="text-accent font-semibold">About Us</span>
           </div>
           
-          <h2 id="sustainability" className="text-2xl font-serif font-bold text-gray-900 pt-4 border-t border-gray-100 scroll-mt-24">Commitment to Sustainability</h2>
-          <p className="text-sm text-gray-600 leading-relaxed">
-            Sustainability is at the core of slow fashion. We focus on zero-waste hand knitting, local sourcing of organic natural fibers, and fair wages for local craftsmen to prevent environmental degradation and support the Faisalabad community.
+          <h1 className="text-4xl md:text-6xl font-serif font-light text-[#0E2147] mb-6 leading-tight">
+            Made with Love,<br />
+            Made for You <span className="text-accent font-light">♡</span>
+          </h1>
+          
+          <p className="text-base text-gray-800 leading-relaxed font-light max-w-xl">
+            At Crochet Dwell, we believe that handmade items carry warmth, love, and memories. Every piece we create is a reflection of our passion for crochet and jewelry. We slow down the fashion process to craft items that are truly unique and special.
           </p>
         </div>
-        
-        {/* Process Image */}
-        <div className="w-full aspect-[4/3] max-h-96 bg-card rounded-3xl overflow-hidden border border-border/80 relative shadow-premium transition-smooth hover:scale-[1.01]">
+
+        {/* Right close-up image */}
+        <div className="lg:col-span-5 w-full aspect-[4/3] rounded-3xl overflow-hidden border border-border/30 shadow-premium relative">
           <img 
-            src="/images/hero_crochet_collection.png" 
+            src="/images/about_us_process.png" 
             alt="Artisans Crafting Process" 
             className="w-full h-full object-cover"
           />
         </div>
       </div>
 
-      {/* Brand Values Grid */}
-      <div className="space-y-12">
-        <div className="text-center max-w-xl mx-auto">
-          <h2 className="text-3xl font-serif font-bold text-gray-900 mb-2">Our Core Values</h2>
-          <p className="text-sm text-gray-500">The pillars that define our daily work and creations.</p>
-        </div>
+      {/* Narrative Section & Stats Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 py-12 border-y border-border/20">
+        {/* Story details */}
+        <div className="lg:col-span-7 space-y-8">
+          <div className="space-y-4">
+            <h2 id="our-story" className="text-2xl font-serif font-bold text-[#0E2147] scroll-mt-24">Our Story</h2>
+            <p className="text-sm text-gray-700 leading-relaxed font-light">
+              Knot & Shine began with a simple love for creating beautiful things by hand. What started as a hobby soon grew into a dream of sharing handmade pieces that bring joy to others. Today, every item in our shop is handcrafted with care, using high-quality materials and thoughtful designs.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-6 bg-white border border-gray-150 rounded-2xl shadow-premium">
-            <Heart className="w-8 h-8 text-primary mb-4" />
-            <h3 className="font-bold text-gray-900 text-lg mb-2">100% Handcrafted</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              We never use mass production machinery. Every stitch on our blankets and bead on our necklaces is placed by hand.
-            </p>
+          {/* Inline circular trust indicators */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-4">
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center border border-accent/15">
+                <Heart className="w-5 h-5" />
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E2147]">Handmade with Care</span>
+            </div>
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center border border-accent/15">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E2147]">Quality Materials</span>
+            </div>
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center border border-accent/15">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E2147]">Unique Designs</span>
+            </div>
+            <div className="flex flex-col items-center text-center space-y-2">
+              <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center border border-accent/15">
+                <ShoppingBag className="w-5 h-5" />
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E2147]">Made with Love</span>
+            </div>
           </div>
-          <div className="p-6 bg-white border border-gray-150 rounded-2xl shadow-premium">
-            <Users className="w-8 h-8 text-primary mb-4" />
-            <h3 className="font-bold text-gray-900 text-lg mb-2">Artisan Empowerment</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              We provide fair-wage employment, flexible working hours, and a supportive community environment for our craftsmen.
-            </p>
+        </div>
+        
+        {/* Right metrics container */}
+        <div className="lg:col-span-5 flex flex-col justify-center space-y-8 bg-[#FAF2E6] border border-[#0E2147]/5 p-8 rounded-3xl">
+          <div className="text-center pb-6 border-b border-[#0E2147]/10">
+            <span className="block text-4xl font-serif font-light text-[#0E2147] mb-1.5">500+</span>
+            <span className="text-xs uppercase tracking-widest text-gray-500 font-bold">Happy Customers</span>
           </div>
-          <div className="p-6 bg-white border border-gray-150 rounded-2xl shadow-premium">
-            <MapPin className="w-8 h-8 text-primary mb-4" />
-            <h3 className="font-bold text-gray-900 text-lg mb-2">Faisalabad Heritage</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Rooted in Pakistan's historic textile capital, we leverage local premium cotton and traditional thread arts.
-            </p>
+          <div className="text-center pb-6 border-b border-[#0E2147]/10">
+            <span className="block text-4xl font-serif font-light text-[#0E2147] mb-1.5">1000+</span>
+            <span className="text-xs uppercase tracking-widest text-gray-500 font-bold">Pieces Handmade</span>
+          </div>
+          <div className="text-center">
+            <span className="block text-4xl font-serif font-light text-[#0E2147] mb-1.5 flex items-center justify-center gap-1">
+              5 <Star className="w-6 h-6 fill-accent text-accent mt-1" />
+            </span>
+            <span className="text-xs uppercase tracking-widest text-gray-500 font-bold">Customer Rating</span>
           </div>
         </div>
       </div>
 
-      {/* Call to Action */}
-      <div className="bg-gray-900 text-white rounded-3xl p-10 text-center space-y-6">
-        <h2 className="text-2xl md:text-3xl font-serif font-bold">Experience the Artisan Touch</h2>
-        <p className="text-gray-400 max-w-xl mx-auto text-sm">
-          Browse our collection of hand-knit home throw blankets, warm beanies, and floral necklaces.
+      {/* Thank you supporting callout banner */}
+      <div className="bg-[#D0D1E6]/40 text-[#0E2147] rounded-3xl py-12 px-6 text-center border border-[#0E2147]/5">
+        <p className="font-serif italic text-lg md:text-xl tracking-wide max-w-2xl mx-auto leading-relaxed">
+          Thank you for supporting our small business and being a part of our journey. <span className="text-accent not-italic font-light">♡</span>
         </p>
-        <div className="flex gap-4 justify-center">
+        <div className="mt-8 flex gap-4 justify-center">
           <Link
             href="/shop"
-            className="px-6 py-3 bg-white text-gray-900 rounded-full font-semibold hover:bg-gray-100 transition-smooth text-sm"
+            className="px-8 py-3.5 bg-primary text-[#F9EADA] hover:bg-primary/95 rounded-full font-semibold transition-smooth text-xs tracking-wider uppercase shadow-sm"
           >
-            Shop Collection
-          </Link>
-          <Link
-            href="/contact"
-            className="px-6 py-3 border border-white/20 hover:border-white text-white rounded-full font-semibold transition-smooth text-sm"
-          >
-            Get in Touch
+            Explore Our Shop
           </Link>
         </div>
       </div>

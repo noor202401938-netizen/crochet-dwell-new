@@ -1,23 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #FAF5EF;
-  --foreground: #1C1815;
-  --primary: #8E6343;
-  --primary-foreground: #FAF5EF;
-  --accent: #8E6343;
+  --background: #F9EADA;
+  --foreground: #1E1B4B;
+  --primary: #1E1B4B;
+  --primary-foreground: #FFFFFF;
+  --accent: #8B7EC8;
   --card: #FFFFFF;
-  --border: #EBE5DC;
+  --border: rgba(30, 27, 75, 0.15);
+
+  /* Light Theme Grays */
+  --color-gray-50: #FAF8F6;
+  --color-gray-100: #F4EFEA;
+  --color-gray-200: #E6DCCE;
+  --color-gray-300: #D0C2B0;
+  --color-gray-400: #B7A48E;
+  --color-gray-500: #9B8770;
+  --color-gray-600: #7E6B56;
+  --color-gray-700: #625241;
+  --color-gray-800: #463B2F;
+  --color-gray-900: #2C251E;
+  --color-gray-950: #1C1815;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-card: var(--card);
   --color-border: var(--border);
+  --color-muted-iris: #9293B5;
+  --color-lilac-ash: #8B7EC8;
+  --color-night-atlas: #1E1B4B;
+  --color-cream-drift: #F9EADA;
   --font-serif: var(--font-serif);
+  --font-script: 'Alex Brush', cursive;
+
+  /* Tell Tailwind to resolve dynamic context-based grays using variables */
+  --color-gray-50: var(--color-gray-50);
+  --color-gray-100: var(--color-gray-100);
+  --color-gray-200: var(--color-gray-200);
+  --color-gray-300: var(--color-gray-300);
+  --color-gray-400: var(--color-gray-400);
+  --color-gray-500: var(--color-gray-500);
+  --color-gray-600: var(--color-gray-600);
+  --color-gray-700: var(--color-gray-700);
+  --color-gray-800: var(--color-gray-800);
+  --color-gray-900: var(--color-gray-900);
+  --color-gray-950: var(--color-gray-950);
 }
 
 body {
@@ -26,14 +59,51 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
+.font-script {
+  font-family: var(--font-script), 'Alex Brush', cursive;
+}
+
 .glass {
   background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(28, 24, 21, 0.08);
+  border: 1px solid rgba(14, 33, 71, 0.08);
 }
 
 .shadow-premium {
-  box-shadow: 0 12px 35px -10px rgba(28, 24, 21, 0.09);
+  box-shadow: 0 12px 35px -10px rgba(14, 33, 71, 0.09);
+}
+
+.dark-section {
+  background-color: #1E1B4B;
+  color: #F9EADA;
+  --background: #1E1B4B;
+  --foreground: #F9EADA;
+  --primary: #F9EADA;
+  --primary-foreground: #1E1B4B;
+  --card: #252155;
+  --border: rgba(249, 234, 218, 0.15);
+
+  /* Dark Theme Grays */
+  --color-gray-50: #1E1B4B;
+  --color-gray-100: #252155;
+  --color-gray-200: #302C6A;
+  --color-gray-300: #4B4899;
+  --color-gray-400: #7C79C0;
+  --color-gray-500: #9293B5;
+  --color-gray-600: #B4B5D0;
+  --color-gray-700: #D0D1E6;
+  --color-gray-800: #EAEBF5;
+  --color-gray-900: #F9EADA;
+  --color-gray-950: #120F30;
+}
+
+.dark-section .glass {
+  background: rgba(37, 33, 85, 0.75);
+  border: 1px solid rgba(249, 234, 218, 0.15);
+}
+
+.dark-section .shadow-premium {
+  box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.4);
 }
 
 .transition-smooth {
