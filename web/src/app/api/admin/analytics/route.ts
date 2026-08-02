@@ -95,7 +95,7 @@ export async function GET() {
     }
 
     const dailySalesMap = new Map(
-      dailySalesRaw.map((r) => [r.sale_date, r.daily_revenue])
+      dailySalesRaw.map((r: any) => [r.sale_date, r.daily_revenue])
     );
     const revenueTrend = dayLabels.map((date) => ({
       date,
@@ -113,12 +113,12 @@ export async function GET() {
       },
       charts: {
         revenueTrend,
-        categoriesBreakdown: categorySalesRaw.map((c) => ({
+        categoriesBreakdown: categorySalesRaw.map((c: any) => ({
           name: c.category_name,
           value: c.total_sales,
         })),
       },
-      topProducts: topProductsRaw.map((p) => ({
+      topProducts: topProductsRaw.map((p: any) => ({
         id: p.product_id,
         name: p.product_name,
         price: p.price,
