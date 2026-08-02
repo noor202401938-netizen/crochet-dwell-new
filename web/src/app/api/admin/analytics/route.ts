@@ -26,17 +26,17 @@ export async function GET() {
     const inquiries = await prisma.customerInquiry.findMany();
 
     const totalRevenue = orders
-      .filter((o) => o.paymentStatus === 'completed' || o.paymentStatus === 'paid')
-      .reduce((sum, o) => sum + Number(o.totalAmount), 0);
+      .filter((o: any) => o.paymentStatus === 'completed' || o.paymentStatus === 'paid')
+      .reduce((sum: number, o: any) => sum + Number(o.totalAmount), 0);
 
-    const pendingOrdersCount = orders.filter((o) => o.status === 'pending').length;
-    const completedOrdersCount = orders.filter((o) => o.status === 'delivered').length;
+    const pendingOrdersCount = orders.filter((o: any) => o.status === 'pending').length;
+    const completedOrdersCount = orders.filter((o: any) => o.status === 'delivered').length;
 
     const avgOrderValue = orders.length > 0 ? parseFloat((totalRevenue / orders.length).toFixed(2)) : 0;
 
     const categorySales: { [key: string]: number } = {};
-    orders.forEach((o) => {
-      o.items.forEach((item) => {
+    orders.forEach((o: any) => {
+      o.items.forEach((item: any) => {
         const cat = item.product?.category?.name || 'Uncategorized';
         categorySales[cat] = (categorySales[cat] || 0) + Number(item.unitPrice) * item.quantity;
       });
@@ -55,7 +55,7 @@ export async function GET() {
       dailySales[dateStr] = 0;
     }
 
-    orders.forEach((o) => {
+    orders.forEach((o: any) => {
       const dateStr = new Date(o.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       if (dateStr in dailySales) {
         dailySales[dateStr] += Number(o.totalAmount);
@@ -67,11 +67,11 @@ export async function GET() {
       revenue: dailySales[date],
     }));
 
-    const openInquiriesCount = inquiries.filter((i) => i.status === 'open').length;
+    const openInquiriesCount = inquiries.filter((i: any) => i.status === 'open').length;
 
     const productSalesMap: { [key: string]: number } = {};
-    orders.forEach((o) => {
-      o.items.forEach((item) => {
+    orders.forEach((o: any) => {
+      o.items.forEach((item: any) => {
         if (item.productId) {
           productSalesMap[item.productId] = (productSalesMap[item.productId] || 0) + item.quantity;
         }
@@ -79,13 +79,13 @@ export async function GET() {
     });
 
     const topProducts = products
-      .map((p) => ({
+      .map((p: any) => ({
         id: p.id,
         name: p.name,
         price: Number(p.price),
         sales: productSalesMap[p.id] || 0
       }))
-      .sort((a, b) => b.sales - a.sales)
+      .sort((a: any, b: any) => b.sales - a.sales)
       .slice(0, 3);
 
     return NextResponse.json({
