@@ -12,35 +12,25 @@ const ORDER_STATUSES = [
   { key: 'delivered',  label: 'Delivered',         icon: MapPin,       color: 'text-green-600', bg: 'bg-green-50', border: 'border-green-200' },
 ];
 
-// Mock lookup — in production this would hit /api/orders?number=...&email=...
-async function lookupOrder(orderNumber: string, email: string) {
-  await new Promise((r) => setTimeout(r, 900)); // simulate network
-  // Demo: any order starting with "ORD-" returns a fake result
-  if (orderNumber.trim().toUpperCase().startsWith('ORD-')) {
-    return {
-      orderNumber: orderNumber.trim().toUpperCase(),
-      customerName: 'Valued Customer',
-      status: 'shipped',
-      placedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toLocaleDateString('en-PK', { dateStyle: 'long' }),
-      estimatedDelivery: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toLocaleDateString('en-PK', { dateStyle: 'long' }),
-      courier: 'TCS Express',
-      trackingNumber: 'TCS-' + orderNumber.replace('ORD-', ''),
-      city: 'Lahore',
-      items: [
-        { name: 'Crochet Headband', qty: 1, price: 'Rs. 850' },
-        { name: 'Beaded Earrings', qty: 2, price: 'Rs. 1,550' },
-      ],
-    };
-  }
-  return null;
+interface TrackResult {
+  orderNumber: string;
+  customerName: string;
+  status: string;
+  placedAt: string;
+  estimatedDelivery: string | null;
+  courier: string;
+  trackingNumber: string | null;
+  city: string;
+  items: { name: string; qty: number; price: string }[];
 }
 
 export default function TrackOrderPage() {
   const [orderNumber, setOrderNumber] = useState('');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<Awaited<ReturnType<typeof lookupOrder>> | null>(null);
+  const [result, setResult] = useState<TrackResult | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = "Track Your Order | Crochet Dwell";
@@ -51,13 +41,32 @@ export default function TrackOrderPage() {
     setLoading(true);
     setNotFound(false);
     setResult(null);
-    const data = await lookupOrder(orderNumber, email);
-    if (data) {
-      setResult(data);
-    } else {
-      setNotFound(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch('/api/track-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderNumber: orderNumber.trim(),
+          email: email.trim(),
+        }),
+      });
+
+      if (res.status === 404) {
+        setNotFound(true);
+      } else if (!res.ok) {
+        const data = await res.json();
+        setErrorMsg(data.error || 'Something went wrong');
+      } else {
+        const data = await res.json();
+        setResult(data);
+      }
+    } catch {
+      setErrorMsg('Network error. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const currentStatusIndex = result
@@ -105,7 +114,7 @@ export default function TrackOrderPage() {
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 required
-                placeholder="e.g. ORD-2026-123456"
+                placeholder="e.g. ORD-1722600000000-AB3K5X"
                 className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-sm focus:outline-none input-focus placeholder-gray-400/60"
               />
               <p className="text-[10px] text-gray-400 mt-1 font-light">Found in your order confirmation email</p>
@@ -142,6 +151,17 @@ export default function TrackOrderPage() {
           </form>
         </div>
 
+        {/* Error */}
+        {errorMsg && (
+          <div className="animate-slide-up bg-red-50 border border-red-200 rounded-3xl p-8 flex items-start gap-4">
+            <AlertCircle className="w-6 h-6 text-red-500 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-serif font-bold text-red-700 mb-1">Error</h3>
+              <p className="text-sm text-red-600 font-light">{errorMsg}</p>
+            </div>
+          </div>
+        )}
+
         {/* Not found */}
         {notFound && (
           <div className="animate-slide-up bg-red-50 border border-red-200 rounded-3xl p-8 flex items-start gap-4">
@@ -164,9 +184,11 @@ export default function TrackOrderPage() {
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Order Number</p>
                   <h2 className="text-xl font-serif font-bold text-[#0E2147]">{result.orderNumber}</h2>
-                  <p className="text-xs text-gray-500 mt-1 font-light">Placed on {result.placedAt}</p>
+                  <p className="text-xs text-gray-500 mt-1 font-light">
+                    Placed on {new Date(result.placedAt).toLocaleDateString('en-PK', { dateStyle: 'long' })}
+                  </p>
                 </div>
-                {(() => {
+                {currentStatusIndex >= 0 && (() => {
                   const current = ORDER_STATUSES[currentStatusIndex];
                   const Icon = current.icon;
                   return (
@@ -181,10 +203,12 @@ export default function TrackOrderPage() {
               {/* Progress tracker */}
               <div className="relative">
                 <div className="absolute top-5 left-5 right-5 h-0.5 bg-border/40 hidden md:block" />
-                <div
-                  className="absolute top-5 left-5 h-0.5 bg-accent hidden md:block transition-all duration-700"
-                  style={{ width: `${(currentStatusIndex / (ORDER_STATUSES.length - 1)) * (100 - (100 / ORDER_STATUSES.length))}%` }}
-                />
+                {currentStatusIndex >= 0 && (
+                  <div
+                    className="absolute top-5 left-5 h-0.5 bg-accent hidden md:block transition-all duration-700"
+                    style={{ width: `${(currentStatusIndex / (ORDER_STATUSES.length - 1)) * (100 - (100 / ORDER_STATUSES.length))}%` }}
+                  />
+                )}
                 <div className="flex justify-between relative z-10">
                   {ORDER_STATUSES.map((status, i) => {
                     const Icon = status.icon;
@@ -214,22 +238,28 @@ export default function TrackOrderPage() {
               <div className="bg-card border border-border/30 rounded-3xl p-6 shadow-sm">
                 <h3 className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-4">Delivery Details</h3>
                 <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500 font-light">Estimated Delivery</span>
-                    <span className="font-semibold text-foreground">{result.estimatedDelivery}</span>
-                  </div>
+                  {result.estimatedDelivery && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-500 font-light">Estimated Delivery</span>
+                      <span className="font-semibold text-foreground">
+                        {new Date(result.estimatedDelivery).toLocaleDateString('en-PK', { dateStyle: 'long' })}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500 font-light">City</span>
-                    <span className="font-semibold text-foreground">{result.city}</span>
+                    <span className="font-semibold text-foreground">{result.city || '—'}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500 font-light">Courier</span>
                     <span className="font-semibold text-foreground">{result.courier}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-500 font-light">Tracking #</span>
-                    <span className="font-mono font-semibold text-accent text-xs">{result.trackingNumber}</span>
-                  </div>
+                  {result.trackingNumber && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-500 font-light">Tracking #</span>
+                      <span className="font-mono font-semibold text-accent text-xs">{result.trackingNumber}</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -271,7 +301,7 @@ export default function TrackOrderPage() {
         )}
 
         {/* Help row */}
-        {!result && !notFound && (
+        {!result && !notFound && !errorMsg && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
             {[
               { title: 'Check your email', desc: 'Your order confirmation email contains your order number and a tracking link.' },
