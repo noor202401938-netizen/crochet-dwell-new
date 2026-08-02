@@ -17,6 +17,8 @@ interface Product {
   rating: number;
   reviewsCount: number;
   sku: string;
+  material?: string;
+  tags?: string[];
 }
 
 function ShopContent() {
@@ -26,24 +28,16 @@ function ShopContent() {
   const addToWishlist = useWishlistStore((state) => state.addToWishlist);
   const wishlistItems = useWishlistStore((state) => state.items);
 
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'All');
   const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'default');
-  const [priceRange, setPriceRange] = useState(3000);
+  const [priceRange, setPriceRange] = useState(5000);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
   const [notification, setNotification] = useState<string | null>(null);
-
-  const categories = [
-    { name: 'All', count: 70 },
-    { name: 'Bags', count: 12 },
-    { name: 'Scarves', count: 15 },
-    { name: 'Headbands', count: 18 },
-    { name: 'Jewelry', count: 18 },
-    { name: 'Accessories', count: 7 }
-  ];
 
   const colors = [
     { name: 'Lilac', class: 'bg-[#9C7BA4]' },
@@ -63,26 +57,113 @@ function ShopContent() {
     'Gemstone'
   ];
 
+  // Sync search parameters from URL on navigation
+  useEffect(() => {
+    const categoryQuery = searchParams.get('category') || 'All';
+    const searchQuery = searchParams.get('search') || '';
+    const sortQuery = searchParams.get('sort') || 'default';
+    
+    setSelectedCategory(categoryQuery);
+    setSearch(searchQuery);
+    setSortBy(sortQuery);
+  }, [searchParams]);
+
+  // Fetch all active products once to calculate accurate dynamic category/filter counts
   useEffect(() => {
     setLoading(true);
-    const query = new URLSearchParams();
-    if (selectedCategory && selectedCategory !== 'All') query.set('category', selectedCategory);
-    if (search) query.set('search', search);
-    if (sortBy !== 'default') query.set('sort', sortBy);
-
-    fetch(`/api/products?${query.toString()}`)
+    fetch('/api/products')
       .then((res) => res.json())
       .then((data) => {
-        // Local price filtering simulation
-        let filtered = data.filter((p: Product) => p.price <= priceRange);
-        setProducts(filtered);
+        setAllProducts(data);
         setLoading(false);
       })
       .catch((err) => {
         console.error(err);
         setLoading(false);
       });
-  }, [selectedCategory, search, sortBy, priceRange]);
+  }, []);
+
+  // Compute category counts dynamically from full product list
+  const categoryCounts = allProducts.reduce((acc: { [key: string]: number }, p) => {
+    acc[p.category] = (acc[p.category] || 0) + 1;
+    return acc;
+  }, {});
+
+  const categories = [
+    { name: 'All', count: allProducts.length },
+    { name: 'Bags', count: categoryCounts['Bags'] || 0 },
+    { name: 'Toys', count: categoryCounts['Toys'] || 0 },
+    { name: 'Necklaces', count: categoryCounts['Necklaces'] || 0 },
+    { name: 'Earrings', count: categoryCounts['Earrings'] || 0 },
+    { name: 'Accessories', count: categoryCounts['Accessories'] || 0 },
+    { name: 'Headbands', count: categoryCounts['Headbands'] || 0 }
+  ];
+
+  // Dynamically filter and sort products on client
+  useEffect(() => {
+    let filtered = allProducts.filter((p: Product) => {
+      // 1. Category Filter
+      if (selectedCategory && selectedCategory !== 'All') {
+        if (p.category.toLowerCase() !== selectedCategory.toLowerCase()) {
+          return false;
+        }
+      }
+
+      // 2. Search Filter
+      if (search) {
+        const query = search.toLowerCase();
+        const matchesSearch = 
+          p.name.toLowerCase().includes(query) ||
+          p.description.toLowerCase().includes(query) ||
+          p.tags?.some((tag: string) => tag.toLowerCase().includes(query));
+        if (!matchesSearch) return false;
+      }
+
+      // 3. Price Filter
+      if (p.price > priceRange) {
+        return false;
+      }
+
+      // 4. Color Filter
+      if (selectedColor) {
+        const colorLower = selectedColor.toLowerCase();
+        const matchesColor = 
+          p.name.toLowerCase().includes(colorLower) ||
+          p.description.toLowerCase().includes(colorLower) ||
+          p.tags?.some((tag: string) => tag.toLowerCase() === colorLower) ||
+          p.material?.toLowerCase().includes(colorLower);
+        if (!matchesColor) return false;
+      }
+
+      // 5. Material Filter
+      if (selectedMaterials.length > 0) {
+        const matchesMaterial = selectedMaterials.some((mat) => {
+          const cleanMat = mat.replace(/\s+yarn/i, '').toLowerCase();
+          return (
+            p.material?.toLowerCase().includes(cleanMat) ||
+            p.tags?.some((tag: string) => tag.toLowerCase().includes(cleanMat))
+          );
+        });
+        if (!matchesMaterial) return false;
+      }
+
+      return true;
+    });
+
+    // Apply sorting
+    if (sortBy === 'price-asc') {
+      filtered.sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'price-desc') {
+      filtered.sort((a, b) => b.price - a.price);
+    } else if (sortBy === 'rating') {
+      filtered.sort((a, b) => b.rating - a.rating);
+    } else {
+      // Default: Newest/default order
+      filtered.sort((a, b) => b.id.localeCompare(a.id));
+    }
+
+    setProducts(filtered);
+  }, [allProducts, selectedCategory, search, sortBy, priceRange, selectedColor, selectedMaterials]);
 
   const triggerNotification = (message: string) => {
     setNotification(message);
@@ -129,6 +210,21 @@ function ShopContent() {
       <div className="flex flex-col lg:flex-row gap-12">
         {/* Sidebar Filters */}
         <div className="w-full lg:w-68 shrink-0 flex flex-col space-y-8 bg-card border border-border/30 rounded-3xl p-8 shadow-sm">
+          {/* Search Bar */}
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Search</h2>
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search products..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full bg-background border border-border/40 px-4 py-2.5 pl-10 rounded-2xl text-xs font-semibold focus:outline-none focus:border-primary text-gray-700 transition-smooth"
+              />
+              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+            </div>
+          </div>
+
           {/* Categories */}
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-[#0E2147] mb-4">Categories</h2>

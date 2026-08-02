@@ -92,10 +92,6 @@ export default function Login() {
               Create one
             </Link>
           </p>
-          <div className="p-3 bg-primary/5 rounded-xl border border-primary/10 text-primary">
-            <span className="font-bold block">💡 Admin Bypass Hint:</span>
-            <span>Use "admin" in email to log in as administrator.</span>
-          </div>
         </div>
       </div>
     </div>
