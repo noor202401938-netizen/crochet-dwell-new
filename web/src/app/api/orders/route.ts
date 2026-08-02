@@ -1,182 +1,303 @@
 import { NextResponse } from 'next/server';
+import { nanoid } from 'nanoid';
 import prisma from '@/lib/prisma';
+import { requireAdmin, getSession } from '@/lib/auth';
+import { CreateOrderSchema, PaginationSchema, paginationMeta } from '@/lib/validation';
+import { rateLimitOrder } from '@/lib/rateLimit';
+import { headers } from 'next/headers';
 
-export async function GET() {
-  try {
-    const dbOrders = await prisma.order.findMany({
+/* ─── Shipping cost rules ──────────────────────────────────── */
+
+const SHIPPING_COSTS: Record<string, number> = {
+  'Standard Delivery': 300,
+  'Express Delivery': 700,
+};
+const FREE_SHIPPING_THRESHOLD = 5000;
+
+export async function GET(request: Request) {
+  // Admin-only: list all orders with pagination
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
+  const { searchParams } = new URL(request.url);
+  const pagination = PaginationSchema.safeParse({
+    page: searchParams.get('page'),
+    limit: searchParams.get('limit'),
+  });
+  const { page, limit } = pagination.success
+    ? pagination.data
+    : { page: 1, limit: 20 };
+
+  const statusFilter = searchParams.get('status');
+  const where: Record<string, unknown> = {};
+  if (statusFilter) where.status = statusFilter;
+
+  const [dbOrders, total] = await Promise.all([
+    prisma.order.findMany({
+      where,
       include: {
         items: true,
         user: true,
-        deliveryTracking: true
+        deliveryTracking: true,
       },
-      orderBy: {
-        createdAt: 'desc'
-      }
-    });
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.order.count({ where }),
+  ]);
 
-    const orders = dbOrders.map((ord: any) => {
-      const addr = typeof ord.shippingAddress === 'object' && ord.shippingAddress !== null ? (ord.shippingAddress as any) : {};
-      return {
-        id: ord.id,
-        orderNumber: ord.orderNumber,
-        customerName: ord.user ? ord.user.fullName : 'Anonymous',
-        customerEmail: ord.customerEmail,
-        customerPhone: ord.customerPhone,
-        street: addr.street || '',
-        city: addr.city || '',
-        postalCode: addr.postalCode || '',
-        shippingMethod: ord.shippingMethod,
-        paymentMethod: ord.paymentMethod,
-        paymentStatus: ord.paymentStatus,
-        subtotal: Number(ord.subtotal),
-        shippingCost: Number(ord.shippingCost),
-        totalAmount: Number(ord.totalAmount),
-        status: ord.status,
-        createdAt: ord.createdAt.toISOString(),
-        items: ord.items.map((item: any) => ({
-          productId: item.productId,
-          name: item.productName,
-          price: Number(item.unitPrice),
-          quantity: item.quantity,
-          image: item.productImageUrl
-        }))
-      };
-    });
+  const orders = dbOrders.map((ord) => {
+    const addr =
+      typeof ord.shippingAddress === 'object' && ord.shippingAddress !== null
+        ? (ord.shippingAddress as Record<string, string>)
+        : {};
+    return {
+      id: ord.id,
+      orderNumber: ord.orderNumber,
+      customerName: ord.user ? ord.user.fullName : 'Guest',
+      customerEmail: ord.customerEmail,
+      customerPhone: ord.customerPhone,
+      street: addr.street || '',
+      city: addr.city || '',
+      postalCode: addr.postalCode || '',
+      shippingMethod: ord.shippingMethod,
+      paymentMethod: ord.paymentMethod,
+      paymentStatus: ord.paymentStatus,
+      subtotal: Number(ord.subtotal),
+      shippingCost: Number(ord.shippingCost),
+      totalAmount: Number(ord.totalAmount),
+      status: ord.status,
+      createdAt: ord.createdAt.toISOString(),
+      items: ord.items.map((item) => ({
+        productId: item.productId,
+        name: item.productName,
+        price: Number(item.unitPrice),
+        quantity: item.quantity,
+        image: item.productImageUrl,
+      })),
+    };
+  });
 
-    return NextResponse.json(orders);
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });
-  }
+  return NextResponse.json({
+    data: orders,
+    pagination: paginationMeta(total, { page, limit }),
+  });
 }
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const {
-      items,
-      customerName,
-      customerEmail,
-      customerPhone,
-      street,
-      city,
-      postalCode,
-      shippingMethod,
-      paymentMethod,
-      subtotal,
-      shippingCost,
-      totalAmount
-    } = body;
-    
-    if (!items || items.length === 0) {
-      return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
+    // Rate limiting
+    const headerStore = await headers();
+    const ip = headerStore.get('x-forwarded-for') || 'unknown';
+    const rl = rateLimitOrder(ip);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many orders. Please try again later.' },
+        { status: 429 }
+      );
     }
 
-    const user = await prisma.user.upsert({
-      where: { email: customerEmail },
-      update: { fullName: customerName, phone: customerPhone },
-      create: {
-        email: customerEmail,
-        fullName: customerName,
-        phone: customerPhone
-      }
+    // Validate input
+    const body = await request.json();
+    const parsed = CreateOrderSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0].message },
+        { status: 400 }
+      );
+    }
+
+    const data = parsed.data;
+
+    // ── Server-side price calculation ─────────────────────
+    const productIds = data.items.map((i) => i.productId);
+    const products = await prisma.product.findMany({
+      where: {
+        id: { in: productIds },
+        isActive: true,
+        deletedAt: null,
+      },
     });
 
-    const orderNumber = `ORD-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+    const productMap = new Map(products.map((p) => [p.id, p]));
 
+    // Verify all products exist
+    for (const item of data.items) {
+      if (!productMap.has(item.productId)) {
+        return NextResponse.json(
+          { error: `Product not found: ${item.productId}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Calculate totals from DB prices (NEVER trust the client)
+    const subtotal = data.items.reduce((sum, item) => {
+      const product = productMap.get(item.productId)!;
+      return sum + Number(product.price) * item.quantity;
+    }, 0);
+
+    const shippingCost =
+      data.shippingMethod === 'Standard Delivery' && subtotal >= FREE_SHIPPING_THRESHOLD
+        ? 0
+        : SHIPPING_COSTS[data.shippingMethod] || 300;
+
+    const totalAmount = subtotal + shippingCost;
+
+    // ── Get or create user (guest checkout) ───────────────
+    const session = await getSession();
+    let userId: string;
+
+    if (session) {
+      userId = session.id;
+    } else {
+      const user = await prisma.user.upsert({
+        where: { email: data.customerEmail },
+        update: {},
+        create: {
+          email: data.customerEmail,
+          fullName: data.customerName,
+          phone: data.customerPhone || null,
+        },
+      });
+      userId = user.id;
+    }
+
+    // ── Generate unique order & tracking numbers ──────────
+    const orderNumber = `ORD-${Date.now()}-${nanoid(6).toUpperCase()}`;
+    const trackingNumber = `TRK-${nanoid(10).toUpperCase()}`;
+
+    // ── Create order with stock check in a transaction ────
     const shippingAddress = {
-      street: street || '',
-      city: city || '',
-      postalCode: postalCode || '',
+      street: data.street,
+      city: data.city,
+      postalCode: data.postalCode,
       country: 'Pakistan',
-      phone: customerPhone || ''
+      phone: data.customerPhone || '',
     };
 
-    const paymentStatus = paymentMethod === 'stripe' || paymentMethod === 'jazzCash' || paymentMethod === 'easypaisa' ? 'completed' : 'pending';
-
     const dbOrder = await prisma.$transaction(async (tx) => {
+      // Check and decrement stock for each item
+      for (const item of data.items) {
+        const product = await tx.product.findUnique({
+          where: { id: item.productId },
+          select: { stockQuantity: true, name: true },
+        });
+
+        if (!product || product.stockQuantity < item.quantity) {
+          throw new Error(
+            `Insufficient stock for "${product?.name || item.productId}". Available: ${product?.stockQuantity || 0}, Requested: ${item.quantity}`
+          );
+        }
+
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stockQuantity: { decrement: item.quantity } },
+        });
+      }
+
+      // Create the order
       const ord = await tx.order.create({
         data: {
           orderNumber,
-          userId: user.id,
-          customerEmail,
-          customerPhone,
-          subtotal: Number(subtotal),
-          shippingCost: Number(shippingCost),
-          totalAmount: Number(totalAmount),
+          userId,
+          customerEmail: data.customerEmail,
+          customerPhone: data.customerPhone || null,
+          subtotal,
+          shippingCost,
+          totalAmount,
           shippingAddress,
           billingAddress: shippingAddress,
-          shippingMethod,
-          paymentMethod,
-          paymentStatus,
+          shippingMethod: data.shippingMethod,
+          paymentMethod: 'cod',
+          paymentStatus: 'pending',
           status: 'pending',
           items: {
-            create: items.map((item: any) => ({
-              productId: item.id || item.productId,
-              productName: item.name,
-              productImageUrl: item.image,
-              productSku: item.sku || '',
-              quantity: item.quantity,
-              unitPrice: Number(item.price),
-              subtotal: Number(item.price * item.quantity)
-            }))
-          }
+            create: data.items.map((item) => {
+              const product = productMap.get(item.productId)!;
+              const imageList = Array.isArray(product.images)
+                ? product.images
+                : [];
+              const primaryImage =
+                imageList.length > 0
+                  ? typeof imageList[0] === 'string'
+                    ? imageList[0]
+                    : (imageList[0] as Record<string, string>).url || ''
+                  : '';
+
+              return {
+                productId: item.productId,
+                productName: product.name,
+                productImageUrl: primaryImage,
+                productSku: product.sku,
+                quantity: item.quantity,
+                unitPrice: Number(product.price),
+                subtotal: Number(product.price) * item.quantity,
+              };
+            }),
+          },
         },
-        include: {
-          items: true
-        }
+        include: { items: true },
       });
 
+      // Create delivery tracking
       await tx.deliveryTracking.create({
         data: {
           orderId: ord.id,
           status: 'pending',
-          trackingNumber: `TRK-${Math.floor(100000 + Math.random() * 900000)}`,
+          trackingNumber,
           courierName: 'TCS Express',
-          estimatedDeliveryDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+          estimatedDeliveryDate: new Date(
+            Date.now() + 3 * 24 * 60 * 60 * 1000
+          ),
           updates: [
             {
               timestamp: new Date().toISOString(),
               status: 'pending',
               location: 'Crochet Dwell Warehouse',
-              note: 'Order details received, preparation started.'
-            }
-          ]
-        }
+              note: 'Order details received, preparation started.',
+            },
+          ],
+        },
       });
 
       return ord;
     });
 
-    const formatted = {
-      id: dbOrder.id,
-      orderNumber: dbOrder.orderNumber,
-      customerName,
-      customerEmail,
-      customerPhone,
-      street,
-      city,
-      postalCode,
-      shippingMethod,
-      paymentMethod,
-      paymentStatus: dbOrder.paymentStatus,
-      subtotal: Number(dbOrder.subtotal),
-      shippingCost: Number(dbOrder.shippingCost),
-      totalAmount: Number(dbOrder.totalAmount),
-      status: dbOrder.status,
-      createdAt: dbOrder.createdAt.toISOString(),
-      items: dbOrder.items.map((item: any) => ({
-        productId: item.productId,
-        name: item.productName,
-        price: Number(item.unitPrice),
-        quantity: item.quantity,
-        image: item.productImageUrl
-      }))
-    };
-
-    return NextResponse.json(formatted, { status: 201 });
+    return NextResponse.json(
+      {
+        id: dbOrder.id,
+        orderNumber: dbOrder.orderNumber,
+        customerName: data.customerName,
+        customerEmail: data.customerEmail,
+        subtotal: Number(dbOrder.subtotal),
+        shippingCost: Number(dbOrder.shippingCost),
+        totalAmount: Number(dbOrder.totalAmount),
+        status: dbOrder.status,
+        paymentStatus: dbOrder.paymentStatus,
+        paymentMethod: dbOrder.paymentMethod,
+        createdAt: dbOrder.createdAt.toISOString(),
+        items: dbOrder.items.map((item) => ({
+          productId: item.productId,
+          name: item.productName,
+          price: Number(item.unitPrice),
+          quantity: item.quantity,
+          image: item.productImageUrl,
+        })),
+      },
+      { status: 201 }
+    );
   } catch (error) {
-    console.error(error);
+    const message =
+      error instanceof Error ? error.message : 'Failed to create order';
+    console.error('Order creation error:', error);
+
+    // Stock errors are user-facing
+    if (message.includes('Insufficient stock')) {
+      return NextResponse.json({ error: message }, { status: 409 });
+    }
+
     return NextResponse.json({ error: 'Failed to create order' }, { status: 500 });
   }
 }

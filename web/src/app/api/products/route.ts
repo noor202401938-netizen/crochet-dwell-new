@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
-import prisma, { formatProduct } from '@/lib/prisma';
+import { nanoid } from 'nanoid';
+import prisma from '@/lib/prisma';
+import { formatProduct } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
+import { CreateProductSchema, PaginationSchema, paginationMeta } from '@/lib/validation';
 
 export async function GET(request: Request) {
   try {
@@ -8,17 +12,25 @@ export async function GET(request: Request) {
     const search = searchParams.get('search');
     const sort = searchParams.get('sort');
 
-    const where: any = {
+    const pagination = PaginationSchema.safeParse({
+      page: searchParams.get('page'),
+      limit: searchParams.get('limit'),
+    });
+    const { page, limit } = pagination.success
+      ? pagination.data
+      : { page: 1, limit: 20 };
+
+    const where: Record<string, unknown> = {
       isActive: true,
-      deletedAt: null
+      deletedAt: null,
     };
 
     if (category && category !== 'All') {
       where.category = {
         name: {
           equals: category,
-          mode: 'insensitive'
-        }
+          mode: 'insensitive',
+        },
       };
     }
 
@@ -26,97 +38,124 @@ export async function GET(request: Request) {
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
         { description: { contains: search, mode: 'insensitive' } },
-        { tags: { has: search } }
+        { tags: { has: search } },
       ];
     }
 
-    const orderBy: any = [];
+    const orderBy: Record<string, string>[] = [];
     if (sort === 'price-asc') {
       orderBy.push({ price: 'asc' });
     } else if (sort === 'price-desc') {
       orderBy.push({ price: 'desc' });
     }
 
-    const dbProducts = await prisma.product.findMany({
-      where,
-      orderBy,
-      include: {
-        category: true,
-        reviews: {
-          where: { isApproved: true },
-          select: { rating: true }
-        }
-      }
-    });
+    const [dbProducts, total] = await Promise.all([
+      prisma.product.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          category: true,
+          reviews: {
+            where: { isApproved: true },
+            select: { rating: true },
+          },
+        },
+      }),
+      prisma.product.count({ where }),
+    ]);
 
     let products = dbProducts.map(formatProduct);
 
     if (sort === 'rating') {
-      products.sort((a: any, b: any) => b.rating - a.rating);
+      products.sort((a, b) => b.rating - a.rating);
     }
 
-    return NextResponse.json(products);
+    return NextResponse.json({
+      data: products,
+      pagination: paginationMeta(total, { page, limit }),
+    });
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
+    console.error('Products fetch error:', error);
+    return NextResponse.json(
+      { error: 'Failed to fetch products' },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(request: Request) {
+  // Admin-only
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+
   try {
     const body = await request.json();
-    
-    let categoryId = undefined;
-    if (body.category) {
-      const slug = body.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const parsed = CreateProductSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0].message },
+        { status: 400 }
+      );
+    }
+
+    const data = parsed.data;
+
+    let categoryId: string | undefined;
+    if (data.category) {
+      const slug = data.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       const cat = await prisma.productCategory.upsert({
-        where: { name: body.category },
+        where: { name: data.category },
         update: {},
-        create: {
-          name: body.category,
-          slug
-        }
+        create: { name: data.category, slug },
       });
       categoryId = cat.id;
     }
 
-    const imageList = body.images || (body.image ? [body.image] : []);
-    const imageJson = imageList.map((url: string, index: number) => ({
+    const imageList = data.images || (data.image ? [data.image] : []);
+    const imageJson = imageList.map((url, index) => ({
       url,
-      alt_text: body.name,
+      alt_text: data.name,
       is_primary: index === 0,
-      display_order: index
+      display_order: index,
     }));
 
     const dbProduct = await prisma.product.create({
       data: {
-        name: body.name,
-        slug: body.slug || body.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        description: body.description || '',
-        longDescription: body.longDescription || '',
-        price: body.price || 0.00,
-        stockQuantity: body.stockQuantity || 10,
-        sku: body.sku || `CD-SKU-${Date.now()}`,
-        material: body.material || '',
-        dimensions: body.dimensions || '',
-        careInstructions: body.careInstructions || '',
-        tags: body.tags || [],
+        name: data.name,
+        slug:
+          data.slug ||
+          data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        description: data.description,
+        longDescription: data.longDescription,
+        price: data.price,
+        stockQuantity: data.stockQuantity,
+        sku: `CD-${nanoid(8).toUpperCase()}`,
+        material: data.material,
+        dimensions: data.dimensions,
+        careInstructions: data.careInstructions,
+        tags: data.tags || [],
         isActive: true,
         categoryId,
-        images: imageJson
+        images: imageJson,
       },
       include: {
         category: true,
         reviews: {
           where: { isApproved: true },
-          select: { rating: true }
-        }
-      }
+          select: { rating: true },
+        },
+      },
     });
 
     return NextResponse.json(formatProduct(dbProduct), { status: 201 });
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Failed to create product' }, { status: 500 });
+    console.error('Product creation error:', error);
+    return NextResponse.json(
+      { error: 'Failed to create product' },
+      { status: 500 }
+    );
   }
 }
