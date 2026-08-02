@@ -35,7 +35,7 @@ export default function Home() {
   useEffect(() => {
     fetch('/api/products')
       .then((res) => res.json())
-      .then((data) => setProducts(data.slice(0, 3)))
+      .then((data) => setProducts(Array.isArray(data) ? data.slice(0, 4) : []))
       .catch((err) => console.error(err));
   }, []);
 
@@ -248,66 +248,92 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured Products / New Arrivals */}
+      {/* New Arrivals Section */}
       <section className="py-24 bg-background border-b border-border/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal animation="fade-up">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-3xl md:text-5xl font-serif font-light text-foreground mb-4">Featured Products</h2>
+              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.25em] text-accent bg-accent/10 px-4 py-1.5 rounded-full mb-4 border border-accent/20">
+                ✦ Just Arrived
+              </span>
+              <h2 className="text-3xl md:text-5xl font-serif font-light text-foreground mb-4">New Arrivals</h2>
               <div className="flex items-center justify-center gap-2 mb-4 text-accent">
                 <div className="w-8 h-[1px] bg-current" />
                 <span className="text-xs">♡</span>
                 <div className="w-8 h-[1px] bg-current" />
               </div>
-              <p className="text-gray-750 font-light text-sm">Our latest handcrafted artisan creations.</p>
+              <p className="text-gray-750 font-light text-sm">Fresh handcrafted pieces — straight from the maker&apos;s hands to yours.</p>
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {products.map((prod, index) => {
               const isWish = wishlistItems.some((w) => w.id === prod.id);
               return (
-                <ScrollReveal key={prod.id} animation="fade-up" delay={index * 150}>
-                  <div className="group flex flex-col items-center text-center">
-                    <div className="w-full aspect-[4/5] bg-card rounded-2xl relative overflow-hidden mb-6 border border-border/30 shadow-sm transition-smooth group-hover:scale-[1.01] hover:shadow-premium">
-                      <img 
-                        src={prod.image} 
-                        alt={prod.name} 
+                <ScrollReveal key={prod.id} animation="fade-up" delay={index * 100}>
+                  <div className="group flex flex-col">
+                    <div className="w-full aspect-[4/5] bg-card rounded-2xl relative overflow-hidden mb-4 border border-border/30 shadow-sm transition-smooth group-hover:scale-[1.01] hover:shadow-premium">
+                      <img
+                        src={prod.image}
+                        alt={prod.name}
                         className="w-full h-full object-cover cursor-pointer transition-smooth group-hover:scale-105"
                         onClick={() => router.push(`/shop/${prod.slug}`)}
                       />
-                      <button 
+                      {/* NEW badge */}
+                      <span className="absolute top-3 left-3 bg-accent text-white text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full shadow-sm">
+                        NEW
+                      </span>
+                      <button
                         onClick={() => {
                           addToWishlist(prod);
                           triggerNotification(`Added ${prod.name} to Wishlist!`);
                         }}
-                        className={`absolute top-4 right-4 p-2.5 rounded-full shadow-md transition-smooth border-none ${isWish ? 'bg-accent text-white' : 'bg-white text-gray-400 hover:text-accent hover:scale-105'}`}
+                        className={`absolute top-3 right-3 p-2.5 rounded-full shadow-md transition-smooth border-none ${
+                          isWish ? 'bg-accent text-white' : 'bg-white text-gray-400 hover:text-accent hover:scale-105'
+                        }`}
                       >
                         <Heart className="w-4 h-4 fill-current" />
                       </button>
                     </div>
-                    <span className="text-[11px] font-semibold text-accent uppercase tracking-[0.2em] font-serif mb-2">{prod.category}</span>
-                    <h3 className="font-serif text-lg font-bold text-foreground mb-1 group-hover:text-primary transition-smooth">
-                      <Link href={`/shop/${prod.slug}`}>
-                        {prod.name}
-                      </Link>
+                    <span className="text-[11px] font-semibold text-accent uppercase tracking-[0.2em] font-serif mb-1">{prod.category}</span>
+                    <h3 className="font-serif text-base font-bold text-foreground mb-1 group-hover:text-primary transition-smooth">
+                      <Link href={`/shop/${prod.slug}`}>{prod.name}</Link>
                     </h3>
-                    <span className="text-sm font-semibold text-foreground/80 mb-4">Rs. {prod.price.toLocaleString()}</span>
-                    
-                    <button 
-                      onClick={() => {
-                        addToCart({ id: prod.id, name: prod.name, price: prod.price, image: prod.image, sku: prod.sku });
-                        triggerNotification(`Added ${prod.name} to Cart!`);
-                      }}
-                      className="px-6 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full font-semibold text-xs tracking-wider uppercase transition-smooth flex items-center gap-1.5 shadow-sm"
-                    >
-                      <ShoppingBag className="w-3.5 h-3.5" /> Add to Cart
-                    </button>
+                    <div className="flex items-center gap-1 mb-3">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className={`w-3 h-3 ${i < Math.round(prod.rating) ? 'fill-accent text-accent' : 'text-gray-200'}`} />
+                      ))}
+                      <span className="text-[10px] text-gray-500 ml-1">({prod.reviewsCount})</span>
+                    </div>
+                    <div className="flex items-center justify-between mt-auto">
+                      <span className="text-sm font-semibold text-foreground/80">Rs. {prod.price.toLocaleString()}</span>
+                      <button
+                        onClick={() => {
+                          addToCart({ id: prod.id, name: prod.name, price: prod.price, image: prod.image, sku: prod.sku });
+                          triggerNotification(`Added ${prod.name} to Cart!`);
+                        }}
+                        className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full font-semibold text-xs tracking-wider uppercase transition-smooth shadow-sm"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" /> Add
+                      </button>
+                    </div>
                   </div>
                 </ScrollReveal>
               );
             })}
           </div>
+
+          {/* View All CTA */}
+          <ScrollReveal animation="fade-up" delay={200}>
+            <div className="text-center mt-14">
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-2 px-10 py-4 border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-full font-semibold text-sm tracking-wide transition-smooth group"
+              >
+                View All New Arrivals <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 

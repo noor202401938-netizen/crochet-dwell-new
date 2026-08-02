@@ -3,8 +3,9 @@
 import { useEffect, useState, use } from 'react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
-import { Star, ShoppingBag, Heart, Check, RefreshCw, Truck, ArrowLeft, MessageSquare } from 'lucide-react';
+import { Star, ShoppingBag, Heart, Check, RefreshCw, Truck, ArrowLeft, MessageSquare, Clock, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface Product {
   id: string;
@@ -33,14 +34,50 @@ interface Review {
   createdAt: string;
 }
 
+interface MiniProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  image: string;
+  category: string;
+  rating: number;
+  sku: string;
+}
+
+const RECENTLY_VIEWED_KEY = 'crochet_dwell_recently_viewed';
+
+function saveToRecentlyViewed(product: MiniProduct) {
+  try {
+    const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
+    const existing: MiniProduct[] = stored ? JSON.parse(stored) : [];
+    const filtered = existing.filter((p) => p.slug !== product.slug);
+    const updated = [product, ...filtered].slice(0, 8);
+    localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(updated));
+  } catch {}
+}
+
+function getRecentlyViewed(excludeSlug: string): MiniProduct[] {
+  try {
+    const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
+    const existing: MiniProduct[] = stored ? JSON.parse(stored) : [];
+    return existing.filter((p) => p.slug !== excludeSlug).slice(0, 4);
+  } catch {
+    return [];
+  }
+}
+
 export default function ProductDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
+  const router = useRouter();
   const addToCart = useCartStore((state) => state.addToCart);
   const addToWishlist = useWishlistStore((state) => state.addToWishlist);
   const wishlistItems = useWishlistStore((state) => state.items);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [similarProducts, setSimilarProducts] = useState<MiniProduct[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<MiniProduct[]>([]);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
 
@@ -54,15 +91,35 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
   const [notification, setNotification] = useState<string | null>(null);
 
   useEffect(() => {
+    setLoading(true);
     fetch(`/api/products/${slug}`)
       .then((res) => {
         if (!res.ok) throw new Error();
         return res.json();
       })
       .then((data) => {
-        setProduct(data.product);
+        const p = data.product;
+        setProduct(p);
         setReviews(data.reviews);
         setLoading(false);
+
+        // Save to recently viewed
+        if (p) {
+          saveToRecentlyViewed({
+            id: p.id, name: p.name, slug: p.slug,
+            price: p.price, image: p.image, category: p.category,
+            rating: p.rating, sku: p.sku,
+          });
+          setRecentlyViewed(getRecentlyViewed(p.slug));
+        }
+
+        // Fetch similar products
+        if (p?.category) {
+          fetch(`/api/products/similar?category=${encodeURIComponent(p.category)}&exclude=${p.slug}&limit=4`)
+            .then((r) => r.json())
+            .then((sim) => setSimilarProducts(Array.isArray(sim) ? sim : []))
+            .catch(() => {});
+        }
       })
       .catch(() => {
         setLoading(false);
@@ -348,6 +405,75 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
           )}
         </div>
       </div>
+
+      {/* Similar Products */}
+      {similarProducts.length > 0 && (
+        <div className="mt-24 pt-12 border-t border-border/25">
+          <div className="flex items-center gap-3 mb-10">
+            <Sparkles className="w-5 h-5 text-accent" />
+            <h2 className="text-2xl font-serif font-bold text-[#0E2147]">You Might Also Like</h2>
+            <div className="flex-grow h-[1px] bg-border/30 ml-2" />
+            <Link href={`/shop?category=${encodeURIComponent(product.category)}`} className="text-xs font-semibold text-accent hover:underline uppercase tracking-wider shrink-0">
+              View All →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {similarProducts.map((prod) => (
+              <div
+                key={prod.id}
+                onClick={() => router.push(`/shop/${prod.slug}`)}
+                className="group cursor-pointer flex flex-col"
+              >
+                <div className="w-full aspect-square bg-card rounded-2xl overflow-hidden border border-border/30 mb-3 shadow-sm transition-smooth group-hover:shadow-premium group-hover:scale-[1.02] relative">
+                  <img src={prod.image} alt={prod.name} className="w-full h-full object-cover transition-smooth group-hover:scale-105" />
+                </div>
+                <span className="text-[10px] font-semibold text-accent uppercase tracking-widest mb-1">{prod.category}</span>
+                <h4 className="font-serif font-bold text-foreground text-sm mb-1 group-hover:text-primary transition-smooth leading-snug">{prod.name}</h4>
+                <div className="flex items-center justify-between mt-auto pt-2">
+                  <span className="text-sm font-semibold text-foreground/80">Rs. {prod.price.toLocaleString()}</span>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      addToCart({ id: prod.id, name: prod.name, price: prod.price, image: prod.image, sku: prod.sku });
+                      triggerNotification(`Added ${prod.name} to Cart!`);
+                    }}
+                    className="p-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-smooth shadow-sm"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Recently Viewed */}
+      {recentlyViewed.length > 0 && (
+        <div className="mt-16 pt-12 border-t border-border/25">
+          <div className="flex items-center gap-3 mb-10">
+            <Clock className="w-5 h-5 text-accent" />
+            <h2 className="text-2xl font-serif font-bold text-[#0E2147]">Recently Viewed</h2>
+            <div className="flex-grow h-[1px] bg-border/30 ml-2" />
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {recentlyViewed.map((prod) => (
+              <div
+                key={prod.id}
+                onClick={() => router.push(`/shop/${prod.slug}`)}
+                className="group cursor-pointer flex flex-col"
+              >
+                <div className="w-full aspect-square bg-card rounded-2xl overflow-hidden border border-border/30 mb-3 shadow-sm transition-smooth group-hover:shadow-premium group-hover:scale-[1.02]">
+                  <img src={prod.image} alt={prod.name} className="w-full h-full object-cover transition-smooth group-hover:scale-105" />
+                </div>
+                <span className="text-[10px] font-semibold text-accent uppercase tracking-widest mb-1">{prod.category}</span>
+                <h4 className="font-serif font-bold text-foreground text-sm mb-1 group-hover:text-primary transition-smooth leading-snug">{prod.name}</h4>
+                <span className="text-sm font-semibold text-foreground/80">Rs. {prod.price.toLocaleString()}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

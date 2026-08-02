@@ -184,6 +184,16 @@ function saveDb(data: any) {
 export const dbMock = {
   getProducts: (): Product[] => getDb().products.filter((p: any) => p.isActive),
   getAllProductsAdmin: (): Product[] => getDb().products,
+  getSimilarProducts: (excludeSlug: string, category: string, limit = 4): Product[] => {
+    return getDb()
+      .products.filter(
+        (p: any) =>
+          p.isActive &&
+          p.slug !== excludeSlug &&
+          p.category.toLowerCase() === category.toLowerCase()
+      )
+      .slice(0, limit);
+  },
   getProductById: (id: string): Product | undefined => getDb().products.find((p: any) => p.id === id),
   getProductBySlug: (slug: string): Product | undefined => getDb().products.find((p: any) => p.slug === slug),
   createProduct: (product: Omit<Product, 'id' | 'rating' | 'reviewsCount'>): Product => {
