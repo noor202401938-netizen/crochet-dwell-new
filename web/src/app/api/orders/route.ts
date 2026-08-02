@@ -14,7 +14,7 @@ export async function GET() {
       }
     });
 
-    const orders = dbOrders.map((ord) => {
+    const orders = dbOrders.map((ord: any) => {
       const addr = typeof ord.shippingAddress === 'object' && ord.shippingAddress !== null ? (ord.shippingAddress as any) : {};
       return {
         id: ord.id,
@@ -33,7 +33,7 @@ export async function GET() {
         totalAmount: Number(ord.totalAmount),
         status: ord.status,
         createdAt: ord.createdAt.toISOString(),
-        items: ord.items.map((item) => ({
+        items: ord.items.map((item: any) => ({
           productId: item.productId,
           name: item.productName,
           price: Number(item.unitPrice),
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
       totalAmount: Number(dbOrder.totalAmount),
       status: dbOrder.status,
       createdAt: dbOrder.createdAt.toISOString(),
-      items: dbOrder.items.map((item) => ({
+      items: dbOrder.items.map((item: any) => ({
         productId: item.productId,
         name: item.productName,
         price: Number(item.unitPrice),

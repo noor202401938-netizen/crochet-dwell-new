@@ -58,7 +58,7 @@ export async function GET(
       status: ord.status,
       createdAt: ord.createdAt.toISOString(),
       trackingInfo,
-      items: ord.items.map((item) => ({
+      items: ord.items.map((item: any) => ({
         productId: item.productId,
         name: item.productName,
         price: Number(item.unitPrice),
@@ -157,7 +157,7 @@ export async function PATCH(
       totalAmount: Number(updated.totalAmount),
       status: updated.status,
       createdAt: updated.createdAt.toISOString(),
-      items: updated.items.map((item) => ({
+      items: updated.items.map((item: any) => ({
         productId: item.productId,
         name: item.productName,
         price: Number(item.unitPrice),

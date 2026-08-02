@@ -12,7 +12,7 @@ export async function GET() {
       }
     });
 
-    const inquiries = dbInquiries.map((inq) => ({
+    const inquiries = dbInquiries.map((inq: any) => ({
       id: inq.id,
       name: inq.user ? inq.user.fullName : 'Anonymous',
       email: inq.email,

@@ -52,7 +52,7 @@ export async function GET(request: Request) {
     let products = dbProducts.map(formatProduct);
 
     if (sort === 'rating') {
-      products.sort((a, b) => b.rating - a.rating);
+      products.sort((a: any, b: any) => b.rating - a.rating);
     }
 
     return NextResponse.json(products);
