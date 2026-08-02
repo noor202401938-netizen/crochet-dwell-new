@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Mail, Phone, MapPin, Send, CheckCircle2, Sparkles } from 'lucide-react';
+import JsonLd from '@/components/JsonLd';
 
 export default function Contact() {
   const [name, setName] = useState('');
@@ -81,8 +82,27 @@ export default function Contact() {
     }
   };
 
+  const contactSchema = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "mainEntity": {
+      "@type": "Organization",
+      "name": "Crochet Dwell",
+      "url": "https://crochetdwell.vercel.app",
+      "logo": "https://crochetdwell.vercel.app/images/hero_crochet_collection.png",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+92-300-1234567",
+        "contactType": "customer support",
+        "areaServed": "PK",
+        "availableLanguage": ["English", "Urdu"]
+      }
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      <JsonLd data={contactSchema} />
       {/* Page Header */}
       <div className="mb-16 text-center lg:text-left">
         <h1 className="text-4xl md:text-5xl font-serif font-light text-[#0E2147] mb-2">Contact Us</h1>

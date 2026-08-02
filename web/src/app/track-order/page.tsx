@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, Package, Truck, CheckCircle, Clock, MapPin, AlertCircle, ArrowRight } from 'lucide-react';
 
 const ORDER_STATUSES = [
@@ -41,6 +41,10 @@ export default function TrackOrderPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Awaited<ReturnType<typeof lookupOrder>> | null>(null);
   const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    document.title = "Track Your Order | Crochet Dwell";
+  }, []);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();

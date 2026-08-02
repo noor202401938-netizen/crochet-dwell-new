@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { HelpCircle, ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { useState } from 'react';
+import JsonLd from '@/components/JsonLd';
 
 const faqCategories = [
   {
@@ -164,8 +165,23 @@ export default function FaqsPage() {
     ),
   })).filter((cat) => cat.faqs.length > 0);
 
+  const allFaqs = faqCategories.flatMap((cat) => cat.faqs);
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": allFaqs.map((faq) => ({
+      "@type": "Question",
+      "name": faq.q,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": faq.a
+      }
+    }))
+  };
+
   return (
     <main className="min-h-screen bg-background">
+      <JsonLd data={faqSchema} />
       {/* Hero */}
       <section className="bg-[#1E1B4B] dark-section pt-32 pb-20 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />

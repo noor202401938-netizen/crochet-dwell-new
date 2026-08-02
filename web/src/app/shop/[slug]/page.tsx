@@ -6,6 +6,7 @@ import { useWishlistStore } from '@/store/wishlistStore';
 import { Star, ShoppingBag, Heart, Check, RefreshCw, Truck, ArrowLeft, MessageSquare, Clock, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import JsonLd from '@/components/JsonLd';
 
 interface Product {
   id: string;
@@ -169,8 +170,48 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
 
   const isWish = wishlistItems.some((w) => w.id === product.id);
 
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": product.name,
+    "image": product.image.startsWith('http') ? [product.image] : [`https://crochetdwell.vercel.app${product.image}`],
+    "description": product.description,
+    "sku": product.sku,
+    "brand": {
+      "@type": "Brand",
+      "name": "Crochet Dwell"
+    },
+    "offers": {
+      "@type": "Offer",
+      "url": `https://crochetdwell.vercel.app/shop/${product.slug}`,
+      "priceCurrency": "PKR",
+      "price": product.price,
+      "priceValidUntil": "2027-12-31",
+      "itemCondition": "https://schema.org/NewCondition",
+      "availability": product.stockQuantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        "shippingRate": {
+          "@type": "MonetaryAmount",
+          "value": product.price >= 5000 ? 0 : 300,
+          "currency": "PKR"
+        },
+        "shippingDestination": {
+          "@type": "DefinedRegion",
+          "addressCountry": "PK"
+        }
+      }
+    },
+    "aggregateRating": product.reviewsCount > 0 ? {
+      "@type": "AggregateRating",
+      "ratingValue": product.rating,
+      "reviewCount": product.reviewsCount
+    } : undefined
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      <JsonLd data={productSchema} />
       {/* Toast Notification */}
       {notification && (
         <div className="fixed bottom-5 right-5 z-55 bg-foreground text-background px-6 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-border/20 animate-slide-up">

@@ -6,6 +6,7 @@ import { useWishlistStore } from '@/store/wishlistStore';
 import { Sparkles, ShoppingBag, Heart, Star, CheckCircle, Package, ArrowRight, Truck } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import ScrollReveal from '@/components/ScrollReveal';
+import JsonLd from '@/components/JsonLd';
 
 interface Product {
   id: string;
@@ -53,8 +54,41 @@ export default function Home() {
     }
   };
 
+  const homeSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://crochetdwell.vercel.app/#website",
+        "url": "https://crochetdwell.vercel.app",
+        "name": "Crochet Dwell",
+        "description": "Best online crochet items and handmade jewelry shopping destination in Pakistan.",
+        "publisher": {
+          "@id": "https://crochetdwell.vercel.app/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://crochetdwell.vercel.app/#organization",
+        "name": "Crochet Dwell",
+        "url": "https://crochetdwell.vercel.app",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://crochetdwell.vercel.app/images/hero_crochet_collection.png"
+        },
+        "description": "Best online shop for premium handmade crochet items and jewellery in Pakistan.",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+92-300-1234567",
+          "contactType": "customer service"
+        }
+      }
+    ]
+  };
+
   return (
     <main className="relative min-h-screen">
+      <JsonLd data={homeSchema} />
       {/* Toast Notification */}
       {notification && (
         <div className="fixed bottom-5 right-5 z-55 bg-foreground text-background px-6 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-border/20 animate-slide-up">

@@ -26,8 +26,57 @@ const alexBrush = Alex_Brush({
 });
 
 export const metadata: Metadata = {
-  title: "Crochet Dwell | Handmade Crochet & Jewelry",
-  description: "Artisan-made crochet blankets, winterwear, and beaded jewelry from Faisalabad, Pakistan.",
+  title: {
+    default: "Crochet Dwell | Best Online Crochet Shopping in Pakistan",
+    template: "%s | Crochet Dwell"
+  },
+  description: "Discover the best handmade crochet items & jewelry at Crochet Dwell. Find blankets, winterwear, artisan beaded jewellery, and more at the best crochet items price in Pakistan.",
+  keywords: [
+    "crochet",
+    "crochet items",
+    "crochet items price",
+    "best crochet items",
+    "jewelley",
+    "jewelry",
+    "hand made jewellery",
+    "best handmade jewellery",
+    "crochet dwell",
+    "best online crochet shopping",
+    "best online crochet in pakistan",
+    "handmade crochet pakistan",
+    "crochet online store"
+  ],
+  metadataBase: new URL("https://crochetdwell.vercel.app"),
+  alternates: {
+    canonical: "/"
+  },
+  openGraph: {
+    title: "Crochet Dwell | Best Online Handmade Crochet & Jewellery in Pakistan",
+    description: "Premium handcrafted crochet bags, toys, necklaces, and earrings made with love. nationwide shipping in Pakistan.",
+    url: "https://crochetdwell.vercel.app",
+    siteName: "Crochet Dwell",
+    images: [
+      {
+        url: "/images/hero_crochet_collection.png",
+        width: 1200,
+        height: 630,
+        alt: "Crochet Dwell Handmade Collection"
+      }
+    ],
+    locale: "en_PK",
+    type: "website"
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1
+    }
+  }
 };
 
 import RootLayoutClient from "./RootLayoutClient";
