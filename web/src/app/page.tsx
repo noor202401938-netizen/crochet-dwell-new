@@ -36,7 +36,10 @@ export default function Home() {
   useEffect(() => {
     fetch('/api/products')
       .then((res) => res.json())
-      .then((data) => setProducts(Array.isArray(data) ? data.slice(0, 4) : []))
+      .then((data) => {
+        const list = Array.isArray(data) ? data : (data.data || []);
+        setProducts(list.slice(0, 4));
+      })
       .catch((err) => console.error(err));
   }, []);
 

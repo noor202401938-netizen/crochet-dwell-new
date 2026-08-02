@@ -74,7 +74,8 @@ function ShopContent() {
     fetch('/api/products')
       .then((res) => res.json())
       .then((data) => {
-        setAllProducts(data);
+        const productsList = Array.isArray(data) ? data : (data.data || []);
+        setAllProducts(productsList);
         setLoading(false);
       })
       .catch((err) => {

@@ -43,7 +43,8 @@ export default function AdminProducts() {
     fetch('/api/products')
       .then((res) => res.json())
       .then((data) => {
-        setProducts(data);
+        const list = Array.isArray(data) ? data : (data.data || []);
+        setProducts(list);
         setLoading(false);
       })
       .catch((err) => console.error(err));

@@ -31,7 +31,8 @@ export default function AdminInquiries() {
     fetch('/api/inquiries')
       .then((res) => res.json())
       .then((data) => {
-        setInquiries(data);
+        const list = Array.isArray(data) ? data : (data.data || []);
+        setInquiries(list);
         setLoading(false);
       })
       .catch((err) => console.error(err));

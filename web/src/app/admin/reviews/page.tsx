@@ -22,7 +22,8 @@ export default function AdminReviews() {
     fetch('/api/reviews')
       .then((res) => res.json())
       .then((data) => {
-        setReviews(data);
+        const list = Array.isArray(data) ? data : (data.data || []);
+        setReviews(list);
         setLoading(false);
       })
       .catch((err) => console.error(err));

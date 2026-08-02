@@ -45,7 +45,8 @@ export default function AdminOrders() {
     fetch('/api/orders')
       .then((res) => res.json())
       .then((data) => {
-        setOrders(data);
+        const list = Array.isArray(data) ? data : (data.data || []);
+        setOrders(list);
         setLoading(false);
       })
       .catch((err) => console.error(err));
