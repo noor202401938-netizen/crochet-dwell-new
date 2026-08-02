@@ -24,6 +24,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === '' ? 1.0 : 0.8
   }));
 
+  if (!process.env.DATABASE_URL) {
+    console.warn('DATABASE_URL is not set. Skipping database-driven sitemap generation during build.');
+    return staticUrls;
+  }
+
   try {
     const products = await prisma.product.findMany({
       where: {
