@@ -109,3 +109,197 @@ body {
 .transition-smooth {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+/* ─── Micro-interaction Keyframes ─────────────────────────────── */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  25%       { transform: scale(1.25); }
+  50%       { transform: scale(1.1); }
+  75%       { transform: scale(1.2); }
+}
+
+@keyframes badge-pop {
+  0%   { transform: scale(0); opacity: 0; }
+  70%  { transform: scale(1.25); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes slide-in-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%) skewX(-12deg); }
+  100% { transform: translateX(200%)  skewX(-12deg); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-4px); }
+  40%       { transform: translateX(4px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(3px); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes ripple {
+  0%   { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* ─── Utility Classes ──────────────────────────────────────────── */
+
+/* Hero image float */
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Slide-up toast (replaces bounce) */
+.animate-slide-up {
+  animation: slide-in-up 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Badge pop for cart/wishlist count */
+.animate-badge-pop {
+  animation: badge-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Heartbeat for active wishlist */
+.animate-heartbeat {
+  animation: heartbeat 0.6s ease-in-out;
+}
+
+/* Shake for remove/error actions */
+.animate-shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+/* Slow spin for loading states */
+.animate-spin-slow {
+  animation: spin-slow 1.2s linear infinite;
+}
+
+/* Button lift + shimmer on hover */
+.btn-lift {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease;
+}
+.btn-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -6px rgba(30, 27, 75, 0.22);
+}
+.btn-lift:active {
+  transform: translateY(0px) scale(0.97);
+}
+.btn-lift::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.28) 50%, transparent 60%);
+  transform: translateX(-100%) skewX(-12deg);
+  pointer-events: none;
+}
+.btn-lift:hover::after {
+  animation: shimmer 0.55s ease forwards;
+}
+
+/* Card hover glow + lift */
+.card-hover {
+  transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 16px 40px -12px rgba(139, 126, 200, 0.2);
+  border-color: rgba(139, 126, 200, 0.35);
+}
+
+/* Input focus glow ring */
+.input-focus {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.input-focus:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(139, 126, 200, 0.15);
+  outline: none;
+}
+
+/* Nav link animated underline */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1.5px;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.link-underline:hover::after {
+  width: 100%;
+}
+
+/* Ripple button click effect */
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ripple::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: inherit;
+  transform: scale(0);
+  opacity: 0;
+  transition: none;
+}
+.btn-ripple:active::before {
+  animation: ripple 0.4s ease-out forwards;
+}
+
+/* Quantity button press pop */
+.btn-qty {
+  transition: transform 0.1s ease, background-color 0.2s ease;
+}
+.btn-qty:active {
+  transform: scale(0.82);
+}
+
+/* ─── Reduced motion override ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-slide-up,
+  .animate-badge-pop,
+  .animate-heartbeat,
+  .animate-shake,
+  .animate-spin-slow {
+    animation: none;
+  }
+  .btn-lift,
+  .card-hover {
+    transition: none;
+  }
+  .btn-lift:hover,
+  .card-hover:hover {
+    transform: none;
+  }
+}

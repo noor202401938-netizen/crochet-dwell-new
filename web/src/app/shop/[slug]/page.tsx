@@ -173,7 +173,7 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
       {/* Toast Notification */}
       {notification && (
-        <div className="fixed bottom-5 right-5 z-55 bg-foreground text-background px-6 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-border/20 animate-bounce">
+        <div className="fixed bottom-5 right-5 z-55 bg-foreground text-background px-6 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-border/20 animate-slide-up">
           <Check className="w-5 h-5 text-accent" />
           <span className="text-sm font-semibold tracking-wide">{notification}</span>
         </div>
@@ -215,9 +215,9 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
           {/* Quantity and Actions */}
           <div className="flex flex-col sm:flex-row gap-4 mb-8">
             <div className="flex items-center border border-border/30 rounded-full bg-card px-4 py-2 w-fit">
-              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="text-gray-500 font-bold px-2 hover:text-gray-900">-</button>
+              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="btn-qty text-gray-500 font-bold px-2 hover:text-gray-900">-</button>
               <span className="px-4 font-semibold text-gray-800">{quantity}</span>
-              <button onClick={() => setQuantity(quantity + 1)} className="text-gray-500 font-bold px-2 hover:text-gray-900">+</button>
+              <button onClick={() => setQuantity(quantity + 1)} className="btn-qty text-gray-500 font-bold px-2 hover:text-gray-900">+</button>
             </div>
             
             <button
@@ -231,7 +231,7 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
                 });
                 triggerNotification(`Added ${product.name} to Cart!`);
               }}
-              className="flex-grow bg-primary text-primary-foreground rounded-full py-3.5 px-8 font-semibold hover:bg-primary/95 transition-smooth flex items-center justify-center gap-2 shadow-sm text-sm"
+              className="btn-lift btn-ripple flex-grow bg-primary text-primary-foreground rounded-full py-3.5 px-8 font-semibold hover:bg-primary/95 transition-smooth flex items-center justify-center gap-2 shadow-sm text-sm"
             >
               <ShoppingBag className="w-4 h-4" /> Add to Cart
             </button>
@@ -241,7 +241,11 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
                 addToWishlist(product);
                 triggerNotification(`Added ${product.name} to Wishlist!`);
               }}
-              className={`p-3 rounded-full border border-border/30 transition-smooth ${isWish ? 'bg-accent text-white border-accent' : 'bg-white text-gray-400 hover:text-accent hover:scale-105'}`}
+              className={`p-3 rounded-full border border-border/30 transition-smooth ${
+                isWish
+                  ? 'bg-accent text-white border-accent animate-heartbeat'
+                  : 'bg-white text-gray-400 hover:text-accent hover:scale-105'
+              }`}
             >
               <Heart className="w-5 h-5 fill-current" />
             </button>
@@ -328,7 +332,7 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
                     onChange={(e) => setReviewerName(e.target.value)}
                     required
                     placeholder="Jane Doe"
-                    className="w-full bg-background border border-border/30 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
+                    className="w-full bg-background border border-border/30 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50 input-focus"
                   />
                 </div>
                 <div>
@@ -339,7 +343,7 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
                         key={val}
                         type="button"
                         onClick={() => setReviewerRating(val)}
-                        className="text-gray-300 hover:text-accent focus:outline-none"
+                        className="text-gray-300 hover:text-accent focus:outline-none transition-transform hover:scale-125 active:scale-110"
                       >
                         <Star className={`w-5 h-5 ${val <= reviewRating ? 'fill-accent text-accent' : ''}`} />
                       </button>
@@ -354,7 +358,7 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
                     onChange={(e) => setReviewTitle(e.target.value)}
                     required
                     placeholder="Amazing Quality!"
-                    className="w-full bg-background border border-border/30 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
+                    className="w-full bg-background border border-border/30 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50 input-focus"
                   />
                 </div>
                 <div>
@@ -364,13 +368,13 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
                     value={reviewContent}
                     onChange={(e) => setReviewContent(e.target.value)}
                     placeholder="Tell us what you love..."
-                    className="w-full bg-background border border-border/30 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
+                    className="w-full bg-background border border-border/30 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50 input-focus"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={submittingReview}
-                  className="w-full bg-primary hover:bg-primary/95 text-primary-foreground rounded-full py-3 text-xs font-semibold transition-smooth disabled:opacity-50 tracking-wider uppercase"
+                  className="btn-lift w-full bg-primary hover:bg-primary/95 text-primary-foreground rounded-full py-3 text-xs font-semibold transition-smooth disabled:opacity-50 tracking-wider uppercase"
                 >
                   {submittingReview ? 'Submitting...' : 'Submit Review'}
                 </button>

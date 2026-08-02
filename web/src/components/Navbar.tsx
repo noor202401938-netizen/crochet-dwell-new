@@ -50,26 +50,26 @@ export default function Navbar() {
         >
           <div className="flex justify-between items-center h-full">
             <div className="flex items-center">
-              <Link href="/" className="flex flex-col leading-none select-none group">
+              <Link href="/" className="flex flex-col leading-none select-none group transition-transform duration-200 hover:scale-[1.03]">
                 <span className="font-serif text-lg font-bold tracking-widest text-foreground uppercase">Crochet Dwell</span>
                 <span className="font-serif text-[9px] tracking-[0.25em] uppercase text-accent transition-smooth font-semibold mt-1">Handmade with Love</span>
               </Link>
             </div>
 
             <div className="hidden md:flex space-x-8 items-center">
-              <Link href="/" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
                 Home
               </Link>
-              <Link href="/shop" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/shop" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
                 Shop
               </Link>
-              <Link href="/blog" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/blog" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
                 Blog
               </Link>
-              <Link href="/about" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/about" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
                 About Us
               </Link>
-              <Link href="/contact" className="text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/contact" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
                 Contact
               </Link>
             </div>
@@ -78,7 +78,7 @@ export default function Navbar() {
               <Link href="/wishlist" className="relative text-foreground/80 hover:text-primary transition-smooth">
                 <Heart className="w-5 h-5" />
                 {wishlistItems.length > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  <span className="animate-badge-pop absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                     {wishlistItems.length}
                   </span>
                 )}
@@ -87,7 +87,7 @@ export default function Navbar() {
               <Link href="/cart" className="relative text-foreground/80 hover:text-primary transition-smooth">
                 <ShoppingBag className="w-5 h-5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  <span className="animate-badge-pop absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}

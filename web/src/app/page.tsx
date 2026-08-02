@@ -57,8 +57,8 @@ export default function Home() {
     <main className="relative min-h-screen">
       {/* Toast Notification */}
       {notification && (
-        <div className="fixed bottom-5 right-5 z-55 bg-foreground text-background px-6 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-border/20 animate-bounce">
-          <Sparkles className="w-5 h-5 text-accent animate-pulse" />
+        <div className="fixed bottom-5 right-5 z-55 bg-foreground text-background px-6 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-border/20 animate-slide-up">
+          <Sparkles className="w-5 h-5 text-accent" />
           <span className="text-sm font-semibold tracking-wide">{notification}</span>
         </div>
       )}
@@ -82,13 +82,13 @@ export default function Home() {
               <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
                 <Link 
                   href="/shop?category=Bags" 
-                  className="px-8 py-4 bg-primary text-primary-foreground hover:bg-primary/95 rounded-full font-semibold tracking-wide text-sm transition-smooth shadow-premium flex items-center justify-center gap-2 group"
+                  className="btn-lift px-8 py-4 bg-primary text-primary-foreground hover:bg-primary/95 rounded-full font-semibold tracking-wide text-sm transition-smooth shadow-premium flex items-center justify-center gap-2 group"
                 >
                   Shop Crochet <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link 
                   href="/shop?category=Jewelry" 
-                  className="px-8 py-4 bg-accent text-white hover:bg-accent/90 rounded-full font-semibold tracking-wide text-sm transition-smooth flex items-center justify-center"
+                  className="btn-lift px-8 py-4 bg-accent text-white hover:bg-accent/90 rounded-full font-semibold tracking-wide text-sm transition-smooth flex items-center justify-center"
                 >
                   Shop Jewelry
                 </Link>
@@ -129,14 +129,14 @@ export default function Home() {
 
           {/* Right Showcase Image */}
           <ScrollReveal animation="fade-in" duration={900} delay={300} className="lg:col-span-6 w-full">
-            <div className="relative w-full max-w-md mx-auto lg:max-w-none">
-              <div className="absolute inset-0 bg-border/20 rounded-3xl translate-x-4 translate-y-4 -z-10" />
-              <img 
-                src="/images/hero_crochet_collection.png" 
-                alt="Handcrafted Crochet Collection" 
-                className="w-full h-auto object-cover aspect-[4/5] rounded-3xl shadow-premium border border-border/40 transition-smooth hover:scale-[1.01]"
-              />
-            </div>
+              <div className="relative w-full max-w-md mx-auto lg:max-w-none">
+                <div className="absolute inset-0 bg-border/20 rounded-3xl translate-x-4 translate-y-4 -z-10" />
+                <img 
+                  src="/images/hero_crochet_collection.png" 
+                  alt="Handcrafted Crochet Collection" 
+                  className="animate-float w-full h-auto object-cover aspect-[4/5] rounded-3xl shadow-premium border border-border/40"
+                />
+              </div>
           </ScrollReveal>
         </div>
       </section>
@@ -159,7 +159,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             {/* Category: Bags */}
             <ScrollReveal animation="fade-up" delay={0}>
-              <div className="bg-[#FAF2E6] border border-[#0E2147]/5 rounded-3xl p-8 flex flex-col items-center group transition-smooth hover:shadow-premium h-full">
+              <div className="bg-[#FAF2E6] border border-[#0E2147]/5 rounded-3xl p-8 flex flex-col items-center group card-hover h-full cursor-pointer">
                 <div className="w-36 h-36 rounded-full overflow-hidden mb-6 border border-[#0E2147]/10 relative shadow-inner">
                   <img 
                     src="/images/category_sacs.png" 
@@ -181,7 +181,7 @@ export default function Home() {
 
             {/* Category: Toys */}
             <ScrollReveal animation="fade-up" delay={100}>
-              <div className="bg-[#D0D1E6] border border-[#0E2147]/5 rounded-3xl p-8 flex flex-col items-center group transition-smooth hover:shadow-premium h-full">
+              <div className="bg-[#D0D1E6] border border-[#0E2147]/5 rounded-3xl p-8 flex flex-col items-center group card-hover h-full cursor-pointer">
                 <div className="w-36 h-36 rounded-full overflow-hidden mb-6 border border-[#0E2147]/10 relative shadow-inner">
                   <img 
                     src="/images/category_toys.png" 
@@ -203,7 +203,7 @@ export default function Home() {
 
             {/* Category: Necklaces */}
             <ScrollReveal animation="fade-up" delay={200}>
-              <div className="bg-[#0E2147] border border-[#F9EADA]/10 rounded-3xl p-8 flex flex-col items-center group transition-smooth hover:shadow-premium dark-section h-full">
+              <div className="bg-[#0E2147] border border-[#F9EADA]/10 rounded-3xl p-8 flex flex-col items-center group card-hover dark-section h-full cursor-pointer">
                 <div className="w-36 h-36 rounded-full overflow-hidden mb-6 border border-[#F9EADA]/10 relative shadow-inner">
                   <img 
                     src="/images/category_necklaces.png" 
@@ -225,7 +225,7 @@ export default function Home() {
 
             {/* Category: Earrings */}
             <ScrollReveal animation="fade-up" delay={300}>
-              <div className="bg-[#FAF2E6] border border-[#0E2147]/5 rounded-3xl p-8 flex flex-col items-center group transition-smooth hover:shadow-premium h-full">
+              <div className="bg-[#FAF2E6] border border-[#0E2147]/5 rounded-3xl p-8 flex flex-col items-center group card-hover h-full cursor-pointer">
                 <div className="w-36 h-36 rounded-full overflow-hidden mb-6 border border-[#0E2147]/10 relative shadow-inner">
                   <img 
                     src="/images/category_earrings.png" 
@@ -328,7 +328,7 @@ export default function Home() {
             <div className="text-center mt-14">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2 px-10 py-4 border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-full font-semibold text-sm tracking-wide transition-smooth group"
+                className="btn-lift inline-flex items-center gap-2 px-10 py-4 border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground rounded-full font-semibold text-sm tracking-wide transition-smooth group"
               >
                 View All New Arrivals <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>

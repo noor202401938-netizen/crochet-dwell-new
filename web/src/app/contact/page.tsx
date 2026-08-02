@@ -59,7 +59,7 @@ export default function Contact() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         {/* Info Sidebar */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-card border border-border/30 rounded-3xl p-8 space-y-8 shadow-sm">
+          <div className="card-hover bg-card border border-border/30 rounded-3xl p-8 space-y-8 shadow-sm">
             <h2 className="text-lg font-serif font-bold text-[#0E2147] mb-6">Get in Touch</h2>
             
             <div className="flex gap-4 items-start">
@@ -131,7 +131,7 @@ export default function Contact() {
                       onChange={(e) => setName(e.target.value)}
                       required
                       placeholder="Your Name"
-                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
+                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50 input-focus"
                     />
                   </div>
                   <div>
@@ -142,7 +142,7 @@ export default function Contact() {
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       placeholder="Email Address"
-                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
+                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50 input-focus"
                     />
                   </div>
                 </div>
@@ -153,7 +153,7 @@ export default function Contact() {
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
-                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary text-gray-700 font-semibold"
+                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary text-gray-700 font-semibold input-focus"
                     >
                       <option value="general">General Feedback</option>
                       <option value="product_question">Product Question</option>
@@ -169,7 +169,7 @@ export default function Contact() {
                       onChange={(e) => setSubject(e.target.value)}
                       required
                       placeholder="Subject"
-                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
+                      className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50 input-focus"
                     />
                   </div>
                 </div>
@@ -182,14 +182,14 @@ export default function Contact() {
                     onChange={(e) => setMessage(e.target.value)}
                     required
                     placeholder="Your Message"
-                    className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
+                    className="w-full bg-background border border-border/30 px-4 py-3 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50 input-focus"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-accent hover:bg-accent/90 text-primary-foreground rounded-full py-3.5 font-semibold transition-smooth disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm text-xs tracking-wider uppercase"
+                  className="btn-lift w-full bg-accent hover:bg-accent/90 text-primary-foreground rounded-full py-3.5 font-semibold transition-smooth disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm text-xs tracking-wider uppercase"
                 >
                   <Send className="w-3.5 h-3.5" /> {submitting ? 'Sending...' : 'Send Message'}
                 </button>
@@ -215,7 +215,7 @@ export default function Contact() {
             />
             <button
               type="submit"
-              className="bg-[#0E2147] hover:bg-[#0E2147]/90 text-[#F9EADA] px-5 py-2.5 rounded-full text-xs font-bold transition-smooth uppercase tracking-wider shrink-0"
+              className="btn-lift bg-[#0E2147] hover:bg-[#0E2147]/90 text-[#F9EADA] px-5 py-2.5 rounded-full text-xs font-bold transition-smooth uppercase tracking-wider shrink-0"
             >
               Sign Up
             </button>

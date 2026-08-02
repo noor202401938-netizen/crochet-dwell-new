@@ -83,14 +83,14 @@ export default function Cart() {
                 <div className="flex items-center border border-border/30 rounded-full bg-background px-3 py-1.5 shadow-inner">
                   <button
                     onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                    className="text-gray-550 font-bold px-1 hover:text-foreground transition-smooth"
+                    className="btn-qty text-gray-550 font-bold px-1 hover:text-foreground transition-smooth"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
                   <span className="px-4 font-semibold text-xs text-foreground">{item.quantity}</span>
                   <button
                     onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                    className="text-gray-550 font-bold px-1 hover:text-foreground transition-smooth"
+                    className="btn-qty text-gray-550 font-bold px-1 hover:text-foreground transition-smooth"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -102,7 +102,7 @@ export default function Cart() {
                   </span>
                   <button
                     onClick={() => removeFromCart(item.id)}
-                    className="text-[10px] font-semibold text-red-500 hover:text-red-700 mt-1 inline-flex items-center gap-0.5 transition-smooth uppercase tracking-wider"
+                    className="text-[10px] font-semibold text-red-500 hover:text-red-700 mt-1 inline-flex items-center gap-0.5 transition-smooth uppercase tracking-wider hover:scale-105 active:scale-95"
                   >
                     <Trash2 className="w-3 h-3" /> Remove
                   </button>
@@ -161,7 +161,7 @@ export default function Cart() {
                 <input
                   type="text"
                   placeholder="Enter coupon code"
-                  className="flex-grow bg-background border border-border/30 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50"
+                  className="flex-grow bg-background border border-border/30 px-4 py-2.5 rounded-xl text-xs focus:outline-none focus:border-primary placeholder-gray-500/50 input-focus"
                 />
                 <button
                   type="button"
@@ -179,7 +179,7 @@ export default function Cart() {
 
             <button
               onClick={handleCheckout}
-              className="w-full bg-accent hover:bg-accent/90 text-primary-foreground rounded-full py-3.5 font-semibold transition-smooth flex items-center justify-center gap-2 shadow-sm text-xs tracking-wider uppercase"
+              className="btn-lift btn-ripple w-full bg-accent hover:bg-accent/90 text-primary-foreground rounded-full py-3.5 font-semibold transition-smooth flex items-center justify-center gap-2 shadow-sm text-xs tracking-wider uppercase"
             >
               Proceed to Checkout <ArrowRight className="w-4 h-4" />
             </button>
@@ -189,7 +189,7 @@ export default function Cart() {
 
       {/* Trust Row */}
       <div className="mt-24 pt-10 border-t border-border/30 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="bg-card border border-border/20 rounded-2xl p-6 flex items-center gap-4 shadow-sm">
+        <div className="card-hover bg-card border border-border/20 rounded-2xl p-6 flex items-center gap-4 shadow-sm cursor-default">
           <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/10">
             <span className="text-[10px]">✦</span>
           </div>
@@ -198,7 +198,7 @@ export default function Cart() {
             <p className="text-[10px] text-gray-500 font-light mt-0.5">100% secure SSL checkout protection</p>
           </div>
         </div>
-        <div className="bg-card border border-border/20 rounded-2xl p-6 flex items-center gap-4 shadow-sm">
+        <div className="card-hover bg-card border border-border/20 rounded-2xl p-6 flex items-center gap-4 shadow-sm cursor-default">
           <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/10">
             <span className="text-[10px]">✦</span>
           </div>
@@ -207,13 +207,13 @@ export default function Cart() {
             <p className="text-[10px] text-gray-500 font-light mt-0.5">Hassle-free 7-day exchange policies</p>
           </div>
         </div>
-        <div className="bg-card border border-border/20 rounded-2xl p-6 flex items-center gap-4 shadow-sm">
+        <div className="card-hover bg-card border border-border/20 rounded-2xl p-6 flex items-center gap-4 shadow-sm cursor-default">
           <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/10">
             <span className="text-[10px]">✦</span>
           </div>
           <div>
             <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">Worldwide Shipping</h4>
-            <p className="text-[10px] text-gray-500 font-light mt-0.5">Carefully packaged & hand-delivered fast</p>
+            <p className="text-[10px] text-gray-500 font-light mt-0.5">Carefully packaged &amp; hand-delivered fast</p>
           </div>
         </div>
       </div>
