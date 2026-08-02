@@ -47,7 +47,7 @@ export function formatProduct(p: ProductWithRelations) {
   let rating = 0;
   let reviewsCount = 0;
   if (p.reviews && p.reviews.length > 0) {
-    const totalRating = p.reviews.reduce((acc, r) => acc + r.rating, 0);
+    const totalRating = p.reviews.reduce((acc: number, r: any) => acc + r.rating, 0);
     rating = Number((totalRating / p.reviews.length).toFixed(1));
     reviewsCount = p.reviews.length;
   }

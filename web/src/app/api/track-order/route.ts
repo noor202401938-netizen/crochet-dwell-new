@@ -73,7 +73,7 @@ export async function POST(request: Request) {
           : {};
         return addr.city || '';
       })(),
-      items: order.items.map((item) => ({
+      items: order.items.map((item: any) => ({
         name: item.productName,
         qty: item.quantity,
         price: `Rs. ${Number(item.unitPrice).toLocaleString()}`,

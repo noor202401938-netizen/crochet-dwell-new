@@ -60,7 +60,7 @@ function formatOrder(ord: NonNullable<Awaited<ReturnType<typeof findOrder>>>) {
     status: ord.status,
     createdAt: ord.createdAt.toISOString(),
     trackingInfo,
-    items: ord.items.map((item) => ({
+    items: ord.items.map((item: any) => ({
       productId: item.productId,
       name: item.productName,
       price: Number(item.unitPrice),

@@ -47,7 +47,7 @@ export async function GET(request: Request) {
     prisma.order.count({ where }),
   ]);
 
-  const orders = dbOrders.map((ord) => {
+  const orders = dbOrders.map((ord: any) => {
     const addr =
       typeof ord.shippingAddress === 'object' && ord.shippingAddress !== null
         ? (ord.shippingAddress as Record<string, string>)
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
       totalAmount: Number(ord.totalAmount),
       status: ord.status,
       createdAt: ord.createdAt.toISOString(),
-      items: ord.items.map((item) => ({
+      items: ord.items.map((item: any) => ({
         productId: item.productId,
         name: item.productName,
         price: Number(item.unitPrice),
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
       },
     });
 
-    const productMap = new Map(products.map((p) => [p.id, p]));
+    const productMap = new Map<string, any>(products.map((p: any) => [p.id, p]));
 
     // Verify all products exist
     for (const item of data.items) {
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
 
     // Calculate totals from DB prices (NEVER trust the client)
     const subtotal = data.items.reduce((sum, item) => {
-      const product = productMap.get(item.productId)!;
+      const product = productMap.get(item.productId) as any;
       return sum + Number(product.price) * item.quantity;
     }, 0);
 
@@ -177,7 +177,7 @@ export async function POST(request: Request) {
       phone: data.customerPhone || '',
     };
 
-    const dbOrder = await prisma.$transaction(async (tx) => {
+    const dbOrder = await prisma.$transaction(async (tx: any) => {
       // Check and decrement stock for each item
       for (const item of data.items) {
         const product = await tx.product.findUnique({
@@ -215,7 +215,7 @@ export async function POST(request: Request) {
           status: 'pending',
           items: {
             create: data.items.map((item) => {
-              const product = productMap.get(item.productId)!;
+              const product = productMap.get(item.productId) as any;
               const imageList = Array.isArray(product.images)
                 ? product.images
                 : [];
@@ -278,7 +278,7 @@ export async function POST(request: Request) {
         paymentStatus: dbOrder.paymentStatus,
         paymentMethod: dbOrder.paymentMethod,
         createdAt: dbOrder.createdAt.toISOString(),
-        items: dbOrder.items.map((item) => ({
+        items: dbOrder.items.map((item: any) => ({
           productId: item.productId,
           name: item.productName,
           price: Number(item.unitPrice),

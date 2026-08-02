@@ -39,7 +39,7 @@ export async function GET(request: Request) {
     prisma.customerInquiry.count({ where }),
   ]);
 
-  const inquiries = dbInquiries.map((inq) => ({
+  const inquiries = dbInquiries.map((inq: any) => ({
     id: inq.id,
     name: inq.user ? inq.user.fullName : 'Anonymous',
     email: inq.email,
