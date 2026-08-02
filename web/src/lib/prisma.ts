@@ -16,13 +16,6 @@ if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = prisma;
 
 /* ─── Format Helpers ────────────────────────────────────────── */
 
-type ProductWithRelations = Prisma.ProductGetPayload<{
-  include: {
-    category: true;
-    reviews: { select: { rating: true } };
-  };
-}>;
-
 interface ImageEntry {
   url: string;
   alt_text?: string;
@@ -30,7 +23,7 @@ interface ImageEntry {
   display_order?: number;
 }
 
-export function formatProduct(p: ProductWithRelations) {
+export function formatProduct(p: any) {
   const price = p.price ? Number(p.price) : 0;
 
   let imageList: string[] = [];
@@ -75,11 +68,7 @@ export function formatProduct(p: ProductWithRelations) {
   };
 }
 
-type ReviewWithUser = Prisma.ReviewGetPayload<{
-  include: { user: true };
-}>;
-
-export function formatReview(r: ReviewWithUser) {
+export function formatReview(r: any) {
   return {
     id: r.id,
     productId: r.productId,
