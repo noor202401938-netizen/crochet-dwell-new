@@ -1,11 +1,59 @@
 "use client";
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { BarChart3, Package, ShoppingCart, MessageSquare, Star, ArrowLeft } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { BarChart3, Package, ShoppingCart, MessageSquare, Star, ArrowLeft, LogOut } from 'lucide-react';
+import { useEffect, useState } from 'react';
+
+interface UserSession {
+  id: string;
+  email: string;
+  fullName: string;
+  isAdmin: boolean;
+}
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<UserSession | null>(null);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.user || !data.user.isAdmin) {
+          // Middleware should have already redirected, but double-check client-side
+          router.push('/login?callbackUrl=/admin');
+        } else {
+          setUser(data.user);
+        }
+        setChecking(false);
+      })
+      .catch(() => {
+        router.push('/login?callbackUrl=/admin');
+        setChecking(false);
+      });
+  }, [router]);
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.push('/login');
+    router.refresh();
+  };
+
+  if (checking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-gray-300 border-t-gray-900 rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-sm text-gray-500">Verifying admin access...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   const links = [
     { name: 'Dashboard', href: '/admin', icon: BarChart3 },
@@ -19,10 +67,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen flex flex-col md:flex-row bg-gray-50 text-gray-800">
       {/* Admin Sidebar */}
       <aside className="w-full md:w-64 bg-gray-900 text-white shrink-0 flex flex-col p-6">
-        <div className="mb-10 flex items-center justify-between">
-          <Link href="/admin" className="text-2xl font-serif font-bold text-primary tracking-wide">
+        <div className="mb-10">
+          <Link href="/admin" className="text-2xl font-serif font-bold text-primary tracking-wide block">
             Admin Panel
           </Link>
+          <p className="text-xs text-gray-400 mt-1 truncate">{user.fullName}</p>
         </div>
 
         <nav className="space-y-2 flex-grow">
@@ -44,13 +93,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           })}
         </nav>
 
-        <div className="pt-6 border-t border-gray-800">
+        <div className="pt-6 border-t border-gray-800 space-y-3">
           <Link
             href="/"
             className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-smooth"
           >
             <ArrowLeft className="w-4 h-4" /> Return to Shop
           </Link>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 text-sm text-gray-400 hover:text-red-400 transition-smooth w-full"
+          >
+            <LogOut className="w-4 h-4" /> Sign Out
+          </button>
         </div>
       </aside>
 

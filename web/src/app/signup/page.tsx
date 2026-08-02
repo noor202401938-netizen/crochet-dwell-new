@@ -18,12 +18,31 @@ export default function SignUp() {
     setLoading(true);
     setError(null);
 
-    // Simulated registration
-    setTimeout(() => {
-      setLoading(false);
-      localStorage.setItem('crochet-user', JSON.stringify({ email, isAdmin: false, name }));
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: name,
+          email,
+          password,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Signup failed');
+        return;
+      }
+
       router.push('/');
-    }, 1000);
+      router.refresh();
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -50,6 +69,7 @@ export default function SignUp() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
+                minLength={2}
                 placeholder="Amina Khan"
                 className="w-full bg-card border border-border pl-10 pr-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-primary"
               />
@@ -80,10 +100,12 @@ export default function SignUp() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                placeholder="••••••••"
+                minLength={8}
+                placeholder="Minimum 8 characters"
                 className="w-full bg-card border border-border pl-10 pr-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-primary"
               />
             </div>
+            <p className="text-[10px] text-gray-400 mt-1">Must be at least 8 characters</p>
           </div>
 
           <button

@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Lock, Mail, Sparkles } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 
-export default function Login() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get('callbackUrl') || '/';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -17,18 +20,32 @@ export default function Login() {
     setLoading(true);
     setError(null);
 
-    // Simulated login bypass for credentials
-    setTimeout(() => {
-      setLoading(false);
-      // If admin credentials are used
-      if (email.includes('admin') || password === 'admin123') {
-        localStorage.setItem('crochet-user', JSON.stringify({ email, isAdmin: true, name: 'Admin Shop Manager' }));
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Login failed');
+        return;
+      }
+
+      // Redirect to callback URL or admin if admin user
+      if (data.isAdmin && callbackUrl === '/') {
         router.push('/admin');
       } else {
-        localStorage.setItem('crochet-user', JSON.stringify({ email, isAdmin: false, name: 'Amina Khan' }));
-        router.push('/');
+        router.push(callbackUrl);
       }
-    }, 1000);
+      router.refresh();
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -70,6 +87,7 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                minLength={8}
                 placeholder="••••••••"
                 className="w-full bg-card border border-border pl-10 pr-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-primary"
               />
@@ -87,7 +105,7 @@ export default function Login() {
 
         <div className="text-center text-xs text-gray-500 space-y-3">
           <p>
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link href="/signup" className="text-primary font-semibold hover:underline">
               Create one
             </Link>
@@ -95,5 +113,13 @@ export default function Login() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={<div className="max-w-md mx-auto px-4 py-24 text-center">Loading login form...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }
