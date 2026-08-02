@@ -134,6 +134,11 @@ export default function Home() {
                 <img 
                   src="/images/hero_crochet_collection.png" 
                   alt="Handcrafted Crochet Collection" 
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  width={600}
+                  height={750}
                   className="animate-float w-full h-auto object-cover aspect-[4/5] rounded-3xl shadow-premium border border-border/40"
                 />
               </div>
@@ -164,6 +169,10 @@ export default function Home() {
                   <img 
                     src="/images/category_sacs.png" 
                     alt="Crochet Bags" 
+                    loading="lazy"
+                    decoding="async"
+                    width={144}
+                    height={144}
                     className="w-full h-full object-cover transition-smooth group-hover:scale-105"
                   />
                 </div>
@@ -186,6 +195,10 @@ export default function Home() {
                   <img 
                     src="/images/category_toys.png" 
                     alt="Crochet Toys & Decor" 
+                    loading="lazy"
+                    decoding="async"
+                    width={144}
+                    height={144}
                     className="w-full h-full object-cover transition-smooth group-hover:scale-105"
                   />
                 </div>
@@ -208,6 +221,10 @@ export default function Home() {
                   <img 
                     src="/images/category_necklaces.png" 
                     alt="Beaded Necklaces" 
+                    loading="lazy"
+                    decoding="async"
+                    width={144}
+                    height={144}
                     className="w-full h-full object-cover transition-smooth group-hover:scale-105"
                   />
                 </div>
@@ -230,6 +247,10 @@ export default function Home() {
                   <img 
                     src="/images/category_earrings.png" 
                     alt="Artisan Earrings" 
+                    loading="lazy"
+                    decoding="async"
+                    width={144}
+                    height={144}
                     className="w-full h-full object-cover transition-smooth group-hover:scale-105"
                   />
                 </div>
@@ -276,6 +297,10 @@ export default function Home() {
                       <img
                         src={prod.image}
                         alt={prod.name}
+                        loading="lazy"
+                        decoding="async"
+                        width={300}
+                        height={375}
                         className="w-full h-full object-cover cursor-pointer transition-smooth group-hover:scale-105"
                         onClick={() => router.push(`/shop/${prod.slug}`)}
                       />
@@ -346,6 +371,10 @@ export default function Home() {
               <img
                 src="/images/about_handcrafted_crochet.png"
                 alt="About Handmade Crochet Process"
+                loading="lazy"
+                decoding="async"
+                width={600}
+                height={520}
                 className="absolute inset-0 w-full h-full object-cover"
               />
             </div>

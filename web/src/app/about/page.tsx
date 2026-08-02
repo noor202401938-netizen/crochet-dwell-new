@@ -9,7 +9,7 @@ export default function About() {
         {/* Left text editorial */}
         <div className="lg:col-span-7 space-y-6">
           <div className="text-xs text-gray-500 font-light flex items-center gap-2">
-            <a href="/" className="hover:text-primary">Home</a>
+            <Link href="/" className="hover:text-primary">Home</Link>
             <span>/</span>
             <span className="text-accent font-semibold">About Us</span>
           </div>
@@ -29,6 +29,10 @@ export default function About() {
           <img 
             src="/images/about_us_process.png" 
             alt="Artisans Crafting Process" 
+            loading="eager"
+            decoding="async"
+            width={500}
+            height={375}
             className="w-full h-full object-cover"
           />
         </div>

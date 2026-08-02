@@ -189,6 +189,11 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
           <img 
             src={product.image} 
             alt={product.name} 
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            width={600}
+            height={550}
             className="w-full h-full object-cover"
           />
         </div>
@@ -429,7 +434,7 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
                 className="group cursor-pointer flex flex-col"
               >
                 <div className="w-full aspect-square bg-card rounded-2xl overflow-hidden border border-border/30 mb-3 shadow-sm transition-smooth group-hover:shadow-premium group-hover:scale-[1.02] relative">
-                  <img src={prod.image} alt={prod.name} className="w-full h-full object-cover transition-smooth group-hover:scale-105" />
+                  <img src={prod.image} alt={prod.name} loading="lazy" decoding="async" width={280} height={280} className="w-full h-full object-cover transition-smooth group-hover:scale-105" />
                 </div>
                 <span className="text-[10px] font-semibold text-accent uppercase tracking-widest mb-1">{prod.category}</span>
                 <h4 className="font-serif font-bold text-foreground text-sm mb-1 group-hover:text-primary transition-smooth leading-snug">{prod.name}</h4>
@@ -468,7 +473,7 @@ export default function ProductDetail({ params }: { params: Promise<{ slug: stri
                 className="group cursor-pointer flex flex-col"
               >
                 <div className="w-full aspect-square bg-card rounded-2xl overflow-hidden border border-border/30 mb-3 shadow-sm transition-smooth group-hover:shadow-premium group-hover:scale-[1.02]">
-                  <img src={prod.image} alt={prod.name} className="w-full h-full object-cover transition-smooth group-hover:scale-105" />
+                  <img src={prod.image} alt={prod.name} loading="lazy" decoding="async" width={280} height={280} className="w-full h-full object-cover transition-smooth group-hover:scale-105" />
                 </div>
                 <span className="text-[10px] font-semibold text-accent uppercase tracking-widest mb-1">{prod.category}</span>
                 <h4 className="font-serif font-bold text-foreground text-sm mb-1 group-hover:text-primary transition-smooth leading-snug">{prod.name}</h4>

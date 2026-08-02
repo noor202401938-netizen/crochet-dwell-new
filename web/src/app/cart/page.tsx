@@ -44,7 +44,7 @@ export default function Cart() {
       <div className="mb-10 text-center lg:text-left">
         <h1 className="text-4xl md:text-5xl font-serif font-light text-[#0E2147] mb-2">Your Cart</h1>
         <div className="text-xs text-gray-500 font-light flex items-center justify-center lg:justify-start gap-2">
-          <a href="/" className="hover:text-primary">Home</a>
+          <Link href="/" className="hover:text-primary">Home</Link>
           <span>/</span>
           <span className="text-accent font-semibold">Cart</span>
         </div>
@@ -62,7 +62,7 @@ export default function Cart() {
               <div className="flex items-center gap-4">
                 <div className="w-20 h-20 bg-[#FAF2E6] rounded-xl border border-border/20 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
                   {item.image ? (
-                    <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                    <img src={item.image} alt={item.name} loading="lazy" decoding="async" width={80} height={80} className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-xs text-gray-400 font-serif">Knit</span>
                   )}

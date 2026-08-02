@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Mail, Phone, MapPin, Send, CheckCircle2, Sparkles } from 'lucide-react';
 
 export default function Contact() {
@@ -86,7 +87,7 @@ export default function Contact() {
       <div className="mb-16 text-center lg:text-left">
         <h1 className="text-4xl md:text-5xl font-serif font-light text-[#0E2147] mb-2">Contact Us</h1>
         <div className="text-xs text-gray-500 font-light flex items-center justify-center lg:justify-start gap-2">
-          <a href="/" className="hover:text-primary">Home</a>
+          <Link href="/" className="hover:text-primary">Home</Link>
           <span>/</span>
           <span className="text-accent font-semibold">Contact</span>
         </div>
@@ -276,6 +277,10 @@ export default function Contact() {
           <img 
             src="/images/contact_yarn.png" 
             alt="Stay Connected Crochet Yarn" 
+            loading="lazy"
+            decoding="async"
+            width={700}
+            height={200}
             className="w-full h-full object-cover"
           />
         </div>

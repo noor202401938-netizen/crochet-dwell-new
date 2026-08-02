@@ -275,6 +275,10 @@ function ShopContent() {
                         <img 
                           src={prod.image} 
                           alt={prod.name} 
+                          loading="lazy"
+                          decoding="async"
+                          width={300}
+                          height={288}
                           className="w-full h-full object-cover transition-smooth group-hover:scale-105"
                         />
                         <button

@@ -37,7 +37,7 @@ export default function Blog() {
       <div className="mb-10 text-center lg:text-left">
         <h1 className="text-4xl md:text-5xl font-serif font-light text-[#0E2147] mb-2">Our Blog</h1>
         <div className="text-xs text-gray-500 font-light flex items-center justify-center lg:justify-start gap-2">
-          <a href="/" className="hover:text-primary">Home</a>
+          <Link href="/" className="hover:text-primary">Home</Link>
           <span>/</span>
           <span className="text-accent font-semibold">Blog</span>
         </div>
@@ -55,6 +55,10 @@ export default function Blog() {
               <img 
                 src={post.image} 
                 alt={post.title} 
+                loading="lazy"
+                decoding="async"
+                width={380}
+                height={240}
                 className="w-full h-full object-cover transition-smooth group-hover:scale-105"
               />
             </div>
@@ -100,9 +104,11 @@ export default function Blog() {
               placeholder="Enter your email address"
               className="px-4 py-2 bg-transparent text-[#0E2147] text-xs focus:outline-none flex-grow placeholder-gray-450"
               required
+              aria-label="Email address for newsletter"
             />
             <button
               type="submit"
+              aria-label="Subscribe"
               className="bg-[#0E2147] hover:bg-[#0E2147]/90 text-[#F9EADA] p-2.5 rounded-full transition-smooth flex items-center justify-center shrink-0"
             >
               <Send className="w-3.5 h-3.5" />
@@ -113,6 +119,10 @@ export default function Blog() {
           <img 
             src="/images/ref_blog_newsletter.png" 
             alt="Subscribe Crochet Yarn ball" 
+            loading="lazy"
+            decoding="async"
+            width={700}
+            height={200}
             className="w-full h-full object-cover"
           />
         </div>
