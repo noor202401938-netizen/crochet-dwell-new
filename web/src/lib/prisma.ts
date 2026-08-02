@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 
 const prismaClientSingleton = () => {
   return new PrismaClient();
@@ -16,38 +16,30 @@ if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = prisma;
 
 /* ─── Format Helpers ────────────────────────────────────────── */
 
-interface ProductFromDb {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  longDescription: string | null;
-  price: any; // Decimal
-  stockQuantity: number;
-  sku: string;
-  images: any; // JSON
-  material: string | null;
-  dimensions: string | null;
-  careInstructions: string | null;
-  tags: string[];
-  isActive: boolean;
-  category?: {
-    id: string;
-    name: string;
-  } | null;
-  reviews?: {
-    rating: number;
-  }[];
+type ProductWithRelations = Prisma.ProductGetPayload<{
+  include: {
+    category: true;
+    reviews: { select: { rating: true } };
+  };
+}>;
+
+interface ImageEntry {
+  url: string;
+  alt_text?: string;
+  is_primary?: boolean;
+  display_order?: number;
 }
 
-export function formatProduct(p: ProductFromDb) {
+export function formatProduct(p: ProductWithRelations) {
   const price = p.price ? Number(p.price) : 0;
-  
+
   let imageList: string[] = [];
   if (Array.isArray(p.images)) {
-    imageList = p.images.map((img: any) => typeof img === 'string' ? img : img.url).filter(Boolean);
+    imageList = (p.images as unknown as (string | ImageEntry)[])
+      .map((img) => (typeof img === 'string' ? img : img.url))
+      .filter(Boolean);
   } else if (p.images && typeof p.images === 'object') {
-    const imgObj = p.images as any;
+    const imgObj = p.images as unknown as ImageEntry;
     if (imgObj.url) imageList = [imgObj.url];
   }
   const image = imageList[0] || '/images/placeholder.png';
@@ -79,24 +71,15 @@ export function formatProduct(p: ProductFromDb) {
     dimensions: p.dimensions || '',
     careInstructions: p.careInstructions || '',
     isActive: p.isActive,
-    tags: p.tags || []
+    tags: p.tags || [],
   };
 }
 
-interface ReviewFromDb {
-  id: string;
-  productId: string;
-  rating: number;
-  title: string;
-  content: string | null;
-  isApproved: boolean;
-  createdAt: Date;
-  user: {
-    fullName: string;
-  };
-}
+type ReviewWithUser = Prisma.ReviewGetPayload<{
+  include: { user: true };
+}>;
 
-export function formatReview(r: ReviewFromDb) {
+export function formatReview(r: ReviewWithUser) {
   return {
     id: r.id,
     productId: r.productId,
@@ -105,6 +88,6 @@ export function formatReview(r: ReviewFromDb) {
     title: r.title,
     content: r.content || '',
     isApproved: r.isApproved,
-    createdAt: r.createdAt.toISOString()
+    createdAt: r.createdAt.toISOString(),
   };
 }

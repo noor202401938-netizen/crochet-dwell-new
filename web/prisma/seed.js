@@ -1,117 +1,120 @@
 const { PrismaClient } = require('@prisma/client');
-const fs = require('fs');
-const path = require('path');
+const bcrypt = require('bcryptjs');
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding database...');
+  console.log('🌱 Seeding database...');
 
-  // Read db.json
-  const dbPath = path.join(__dirname, '../db.json');
-  const dbData = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
+  // ── Admin User ─────────────────────────────────────────
+  const adminPasswordHash = await bcrypt.hash('Admin@2026!Secure', 12);
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@crochetdwell.com' },
+    update: { passwordHash: adminPasswordHash },
+    create: {
+      email: 'admin@crochetdwell.com',
+      fullName: 'Shop Admin',
+      passwordHash: adminPasswordHash,
+      isAdmin: true,
+      isVerified: true,
+    },
+  });
+  console.log(`✅ Admin user: ${admin.email}`);
 
-  // 1. Create or upsert categories
-  const categoriesMap = {};
-  const categoryNames = [...new Set(dbData.products.map(p => p.category))];
-  
-  for (const catName of categoryNames) {
-    const slug = catName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const category = await prisma.productCategory.upsert({
-      where: { name: catName },
+  // ── Categories ─────────────────────────────────────────
+  const categories = [
+    { name: 'Headbands', slug: 'headbands' },
+    { name: 'Jewelry', slug: 'jewelry' },
+    { name: 'Accessories', slug: 'accessories' },
+    { name: 'Bags', slug: 'bags' },
+    { name: 'Home Decor', slug: 'home-decor' },
+  ];
+
+  for (const cat of categories) {
+    await prisma.productCategory.upsert({
+      where: { name: cat.name },
       update: {},
-      create: {
-        name: catName,
-        slug: slug,
-        description: `Handcrafted ${catName}`,
-        isActive: true
-      }
+      create: cat,
     });
-    categoriesMap[catName] = category.id;
-    console.log(`Upserted category: ${catName} (${category.id})`);
   }
+  console.log(`✅ ${categories.length} categories`);
 
-  // 2. Create products
-  const productsMap = {};
-  for (const prod of dbData.products) {
-    // Map db.json images to JSON array
-    const imageList = prod.images || [prod.image];
-    const imageJson = imageList.map((url, index) => ({
-      url,
-      alt_text: prod.name,
-      is_primary: index === 0,
-      display_order: index
-    }));
+  // ── Products ───────────────────────────────────────────
+  const headbandsCat = await prisma.productCategory.findUnique({ where: { name: 'Headbands' } });
+  const jewelryCat = await prisma.productCategory.findUnique({ where: { name: 'Jewelry' } });
+  const accessoriesCat = await prisma.productCategory.findUnique({ where: { name: 'Accessories' } });
 
-    const product = await prisma.product.upsert({
-      where: { slug: prod.slug },
-      update: {
-        price: prod.price || 0.00,
-        stockQuantity: prod.stockQuantity || 10,
-        material: prod.material,
-        dimensions: prod.dimensions,
-        careInstructions: prod.careInstructions,
-        tags: prod.tags || [],
-        images: imageJson
-      },
-      create: {
-        name: prod.name,
-        slug: prod.slug,
-        description: prod.description,
-        longDescription: prod.longDescription,
-        price: prod.price || 0.00,
-        stockQuantity: prod.stockQuantity || 10,
-        sku: prod.sku,
-        material: prod.material,
-        dimensions: prod.dimensions,
-        careInstructions: prod.careInstructions,
-        tags: prod.tags || [],
-        isActive: true,
-        categoryId: categoriesMap[prod.category],
-        images: imageJson
-      }
-    });
-    productsMap[prod.id] = product.id;
-    console.log(`Upserted product: ${prod.name} (${product.id})`);
-  }
+  const products = [
+    {
+      name: 'Hederment',
+      slug: 'hederment',
+      description: 'Handcrafted premium quality crochet headband. Warm, stylish, and perfect for any occasion.',
+      longDescription: 'Add an artisan touch to your look with this intricately handcrafted crochet headband. Made from high-quality natural yarn for comfort and style.',
+      price: 850.00,
+      stockQuantity: 10,
+      sku: 'CD-HB-HEDER',
+      images: [{ url: '/images/product_headband.png', alt_text: 'Hederment Headband', is_primary: true, display_order: 0 }],
+      material: '100% Organic Cotton',
+      dimensions: 'One Size',
+      careInstructions: 'Hand wash only',
+      tags: ['headband', 'artisan', 'cotton', 'cozy'],
+      categoryId: headbandsCat?.id,
+    },
+    {
+      name: 'Egrroches',
+      slug: 'egrroches',
+      description: 'Elegant handcrafted round crochet drop earrings.',
+      longDescription: 'A beautiful pair of lightweight round crochet drop earrings featuring warm ochre and yellow tones. Crafted with precision for a unique boho-chic statement.',
+      price: 1550.00,
+      stockQuantity: 15,
+      sku: 'CD-ER-EGRRO',
+      images: [{ url: '/images/product_earrings.png', alt_text: 'Egrroches Earrings', is_primary: true, display_order: 0 }],
+      material: 'Mercerized Cotton & Brass hoops',
+      dimensions: '2 inches',
+      careInstructions: 'Keep away from water',
+      tags: ['earrings', 'jewelry', 'boho', 'chic'],
+      categoryId: jewelryCat?.id,
+    },
+    {
+      name: 'Barrettes',
+      slug: 'barrettes',
+      description: 'Handcrafted dark brown crochet bow hair clip.',
+      longDescription: 'A classic brown crochet bow hair clip, double-stitched for durability. Elegant and charming accessory for styling your hair.',
+      price: 1100.00,
+      stockQuantity: 8,
+      sku: 'CD-HC-BARR',
+      images: [{ url: '/images/product_bow_clip.png', alt_text: 'Barrettes Hair Clip', is_primary: true, display_order: 0 }],
+      material: 'Premium Acrylic Yarn & Steel clip',
+      dimensions: '4 inches',
+      careInstructions: 'Wipe with a damp cloth',
+      tags: ['barrette', 'bow', 'clip', 'hair'],
+      categoryId: accessoriesCat?.id,
+    },
+  ];
 
-  // 3. Create users & reviews
-  for (const rev of dbData.reviews) {
-    const reviewerEmail = `${rev.authorName.toLowerCase().replace(/[^a-z0-9]+/g, '')}@example.com`;
-    const user = await prisma.user.upsert({
-      where: { email: reviewerEmail },
+  for (const prod of products) {
+    await prisma.product.upsert({
+      where: { sku: prod.sku },
       update: {},
-      create: {
-        email: reviewerEmail,
-        fullName: rev.authorName
-      }
+      create: prod,
     });
-
-    const realProductId = productsMap[rev.productId];
-    if (realProductId) {
-      await prisma.review.create({
-        data: {
-          productId: realProductId,
-          userId: user.id,
-          rating: rev.rating,
-          title: rev.title,
-          content: rev.content,
-          isApproved: rev.isApproved || true,
-          createdAt: rev.createdAt ? new Date(rev.createdAt) : new Date()
-        }
-      });
-      console.log(`Created review for product ID: ${realProductId} by ${rev.authorName}`);
-    }
   }
+  console.log(`✅ ${products.length} products`);
 
-  console.log('Seeding finished successfully.');
+  console.log('\n🎉 Seeding complete!');
+  console.log('─────────────────────────────────────');
+  console.log('Admin login:');
+  console.log('  Email:    admin@crochetdwell.com');
+  console.log('  Password: Admin@2026!Secure');
+  console.log('─────────────────────────────────────');
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
+  .then(async () => {
     await prisma.$disconnect();
+  })
+  .catch(async (e) => {
+    console.error(e);
+    await prisma.$disconnect();
+    process.exit(1);
   });

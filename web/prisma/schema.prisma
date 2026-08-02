@@ -10,6 +10,7 @@ datasource db {
 model User {
   id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email             String    @unique
+  passwordHash      String?   @map("password_hash")
   fullName          String    @map("full_name")
   phone             String?
   avatarUrl         String?   @map("avatar_url")
@@ -17,7 +18,7 @@ model User {
   isVerified        Boolean   @default(false) @map("is_verified")
   emailVerifiedAt   DateTime? @map("email_verified_at") @db.Timestamptz
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt         DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt         DateTime? @map("deleted_at") @db.Timestamptz
 
   cartItems         CartItem[]
@@ -40,7 +41,7 @@ model ProductCategory {
   displayOrder Int       @default(0) @map("display_order")
   isActive     Boolean   @default(true) @map("is_active")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   products     Product[]
 
@@ -69,7 +70,7 @@ model Product {
   isActive         Boolean   @default(true) @map("is_active")
   viewCount        Int       @default(0) @map("view_count")
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt        DateTime? @map("deleted_at") @db.Timestamptz
 
   cartItems        CartItem[]
@@ -77,6 +78,8 @@ model Product {
   orderItems       OrderItem[]
   reviews          Review[]
 
+  @@index([isActive, deletedAt])
+  @@index([categoryId])
   @@map("products")
 }
 
@@ -88,7 +91,7 @@ model CartItem {
   product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   quantity   Int      @default(1)
   addedAt    DateTime @default(now()) @map("added_at") @db.Timestamptz
-  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@unique([userId, productId])
   @@map("cart_items")
@@ -119,8 +122,9 @@ model Address {
   isDefaultShipping Boolean  @default(false) @map("is_default_shipping")
   isDefaultBilling  Boolean  @default(false) @map("is_default_billing")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
+  @@index([userId])
   @@map("addresses")
 }
 
@@ -147,7 +151,7 @@ model Order {
   notes            String?
   customerNotes    String?   @map("customer_notes")
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   shippedAt        DateTime? @map("shipped_at") @db.Timestamptz
   deliveredAt      DateTime? @map("delivered_at") @db.Timestamptz
   cancelledAt      DateTime? @map("cancelled_at") @db.Timestamptz
@@ -157,6 +161,10 @@ model Order {
   deliveryTracking DeliveryTracking?
   reviews          Review[]
 
+  @@index([status])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([customerEmail])
   @@map("orders")
 }
 
@@ -174,6 +182,7 @@ model OrderItem {
   subtotal        Decimal  @db.Decimal(10, 2)
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
+  @@index([productId])
   @@map("order_items")
 }
 
@@ -189,7 +198,7 @@ model DeliveryTracking {
   lastKnownLocation     String?   @map("last_known_location")
   updates               Json?     @default("[]")
   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt             DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("delivery_tracking")
 }
@@ -215,9 +224,11 @@ model Review {
   sellerRespondedAt  DateTime? @map("seller_responded_at") @db.Timestamptz
   respondedById      String?   @map("responded_by_id") @db.Uuid
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt          DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt          DateTime? @map("deleted_at") @db.Timestamptz
 
+  @@index([productId, isApproved])
+  @@index([userId])
   @@map("reviews")
 }
 
@@ -236,9 +247,10 @@ model CustomerInquiry {
   respondedById  String?   @map("responded_by_id") @db.Uuid
   respondedAt    DateTime? @map("responded_at") @db.Timestamptz
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   resolvedAt     DateTime? @map("resolved_at") @db.Timestamptz
 
+  @@index([status])
   @@map("customer_inquiries")
 }
 
@@ -254,5 +266,6 @@ model AdminActivityLog {
   userAgent  String?  @map("user_agent")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
 
+  @@index([adminId])
   @@map("admin_activity_log")
 }
