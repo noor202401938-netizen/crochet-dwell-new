@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     });
 
-    const productUrls = products.map((prod) => ({
+    const productUrls = products.map((prod: any) => ({
       url: `${baseUrl}/shop/${prod.slug}`,
       lastModified: prod.updatedAt,
       changeFrequency: 'weekly' as const,

@@ -5,7 +5,7 @@ import { getSessionFromRequest } from '@/lib/auth';
  * Middleware protecting admin routes and rate-limiting API routes.
  * Runs at the Edge before page/route handlers.
  */
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // ── Protect admin pages ──────────────────────────────────
