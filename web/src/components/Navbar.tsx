@@ -28,12 +28,16 @@ export default function Navbar() {
   return (
     <>
       {/* Top Announcement Bar */}
-      <div className="w-full bg-[#1E1B4B] text-white py-2 text-center text-xs font-semibold tracking-wider flex items-center justify-center gap-1.5 select-none fixed top-0 left-0 right-0 z-50">
+      <div
+        className={`w-full bg-[#1E1B4B] text-white py-2 text-center text-xs font-semibold tracking-wider flex items-center justify-center gap-1.5 select-none fixed top-0 left-0 right-0 z-50 transition-transform duration-500 ease-in-out ${
+          isScrolled ? "-translate-y-full" : "translate-y-0"
+        }`}
+      >
         <span className="text-[10px]">✦</span> Handmade with love. Just for you.
       </div>
 
       <nav
-        className={`fixed left-0 right-0 w-full z-45 flex justify-center transition-all duration-500 ease-in-out ${
+        className={`fixed left-0 right-0 w-full z-40 flex justify-center transition-all duration-500 ease-in-out ${
           isScrolled ? "top-0 py-3" : "top-9 py-0"
         }`}
       >
