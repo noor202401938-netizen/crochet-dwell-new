@@ -1,13 +1,31 @@
 import { NextResponse } from 'next/server';
-import { dbMock } from '@/lib/dbMock';
+import prisma, { formatReview } from '@/lib/prisma';
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const productId = searchParams.get('productId');
-    const reviews = dbMock.getReviews(productId || undefined);
-    return NextResponse.json(reviews);
+
+    const where: any = {
+      isApproved: true
+    };
+    if (productId) {
+      where.productId = productId;
+    }
+
+    const dbReviews = await prisma.review.findMany({
+      where,
+      include: {
+        user: true
+      },
+      orderBy: {
+        createdAt: 'desc'
+      }
+    });
+
+    return NextResponse.json(dbReviews.map(formatReview));
   } catch (error) {
+    console.error(error);
     return NextResponse.json({ error: 'Failed to fetch reviews' }, { status: 500 });
   }
 }
@@ -21,16 +39,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    const newReview = dbMock.createReview({
-      productId,
-      authorName,
-      rating: parseInt(rating),
-      title,
-      content: content || ''
+    const email = `${authorName.toLowerCase().replace(/[^a-z0-9]+/g, '')}@example.com`;
+    const user = await prisma.user.upsert({
+      where: { email },
+      update: { fullName: authorName },
+      create: {
+        email,
+        fullName: authorName
+      }
     });
 
-    return NextResponse.json(newReview, { status: 201 });
+    const dbReview = await prisma.review.create({
+      data: {
+        productId,
+        userId: user.id,
+        rating: parseInt(rating, 10),
+        title,
+        content: content || '',
+        isApproved: true
+      },
+      include: {
+        user: true
+      }
+    });
+
+    return NextResponse.json(formatReview(dbReview), { status: 201 });
   } catch (error) {
+    console.error(error);
     return NextResponse.json({ error: 'Failed to create review' }, { status: 500 });
   }
 }
