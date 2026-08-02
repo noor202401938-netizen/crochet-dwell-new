@@ -1,4 +1,39 @@
+"use client";
+
+import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
+
 export default function Footer() {
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const res = await fetch('https://formspree.io/f/xbdnveog', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          _subject: 'Newsletter Subscription (Footer)',
+        }),
+      });
+      if (res.ok) {
+        setSuccess(true);
+        setEmail('');
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <footer className="bg-[#1E1B4B] text-[#F9EADA] mt-auto">
       {/* Main Footer Content */}
@@ -56,23 +91,38 @@ export default function Footer() {
           <p className="text-sm text-white/70 font-light">
             Stay updated with our latest collections and offers.
           </p>
-          <form onSubmit={(e) => e.preventDefault()} className="flex items-center bg-[#F9EADA] rounded-full overflow-hidden border border-white/10 p-1">
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              className="px-4 py-2 bg-transparent text-[#1E1B4B] text-xs focus:outline-none flex-grow placeholder-[#1E1B4B]/50"
-              required
-            />
-            <button
-              type="submit"
-              className="bg-[#1E1B4B] hover:bg-[#2a265e] text-[#F9EADA] p-2.5 rounded-full transition-smooth flex items-center justify-center"
-            >
-              <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-              </svg>
-            </button>
-          </form>
+          {success ? (
+            <div className="animate-slide-up bg-white/10 border border-white/20 text-[#F9EADA] rounded-2xl p-4 text-xs font-semibold flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-accent shrink-0" />
+              <span>Subscribed successfully!</span>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex items-center bg-[#F9EADA] rounded-full overflow-hidden border border-white/10 p-1">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="px-4 py-2 bg-transparent text-[#1E1B4B] text-xs focus:outline-none flex-grow placeholder-[#1E1B4B]/50"
+                required
+                disabled={submitting}
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-lift bg-[#1E1B4B] hover:bg-[#2a265e] text-[#F9EADA] p-2.5 rounded-full transition-smooth flex items-center justify-center disabled:opacity-50"
+              >
+                {submitting ? (
+                  <span className="w-3.5 h-3.5 border-2 border-[#F9EADA]/30 border-t-[#F9EADA] rounded-full animate-spin-slow" />
+                ) : (
+                  <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                )}
+              </button>
+            </form>
+          )}
         </div>
       </div>
 
