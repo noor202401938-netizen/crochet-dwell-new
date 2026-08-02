@@ -1,6 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap');
 @import "tailwindcss";
 
+html {
+  scroll-behavior: smooth;
+}
+
 :root {
   --background: #F9EADA;
   --foreground: #1E1B4B;
