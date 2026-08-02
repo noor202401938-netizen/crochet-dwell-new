@@ -12,6 +12,30 @@ export default function Navbar() {
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [user, setUser] = useState<{ fullName: string; isAdmin: boolean } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.user) {
+          setUser(data.user);
+        } else {
+          setUser(null);
+        }
+      })
+      .catch(() => setUser(null));
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      setUser(null);
+      window.location.href = '/';
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,9 +117,25 @@ export default function Navbar() {
                 )}
               </Link>
 
-              <Link href="/login" className="text-foreground/80 hover:text-primary transition-smooth">
-                <User className="w-5 h-5" />
-              </Link>
+              {user ? (
+                <div className="flex items-center gap-3">
+                  {user.isAdmin && (
+                    <Link href="/admin" className="text-xs font-semibold bg-accent/15 text-primary border border-accent/25 px-2.5 py-1 rounded-full transition-smooth hover:bg-accent hover:text-white">
+                      Admin
+                    </Link>
+                  )}
+                  <button
+                    onClick={handleLogout}
+                    className="text-xs font-semibold text-gray-500 hover:text-red-500 transition-smooth border-none bg-transparent cursor-pointer"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <Link href="/login" className="text-foreground/80 hover:text-primary transition-smooth" title="Login">
+                  <User className="w-5 h-5" />
+                </Link>
+              )}
 
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -145,13 +185,36 @@ export default function Navbar() {
             >
               Contact
             </Link>
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary flex items-center gap-1"
-            >
-              <User className="w-4 h-4" /> Login
-            </Link>
+            {user ? (
+              <>
+                {user.isAdmin && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary"
+                  >
+                    Admin Dashboard
+                  </Link>
+                )}
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-red-500 hover:bg-red-50/50"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary flex items-center gap-1"
+              >
+                <User className="w-4 h-4" /> Login
+              </Link>
+            )}
           </div>
         )}
       </nav>
