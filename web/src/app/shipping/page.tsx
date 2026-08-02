@@ -65,7 +65,7 @@ const steps = [
   {
     icon: Truck,
     title: 'Dispatched',
-    desc: 'Your order is handed to our courier partner. You'll receive a tracking number via email or WhatsApp.',
+    desc: "Your order is handed to our courier partner. You'll receive a tracking number via email or WhatsApp.",
   },
   {
     icon: MapPin,

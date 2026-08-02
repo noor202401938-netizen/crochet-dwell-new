@@ -185,7 +185,7 @@ export default function FaqsPage() {
                 Frequently Asked Questions
               </h1>
               <p className="text-white/65 font-light max-w-xl leading-relaxed text-sm md:text-base mb-8">
-                Can't find your answer? Our team is always happy to help — just reach out!
+                Can&apos;t find your answer? Our team is always happy to help — just reach out!
               </p>
 
               {/* Search */}

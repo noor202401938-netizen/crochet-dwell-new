@@ -145,7 +145,7 @@ export default function TrackOrderPage() {
             <div>
               <h3 className="font-serif font-bold text-red-700 mb-1">Order Not Found</h3>
               <p className="text-sm text-red-600 font-light">
-                We couldn't find an order matching those details. Please double-check your order number and email address. If you still can't find it, <Link href="/contact" className="underline">contact us</Link> and we'll help.
+                We couldn&apos;t find an order matching those details. Please double-check your order number and email address. If you still can&apos;t find it, <Link href="/contact" className="underline">contact us</Link> and we&apos;ll help.
               </p>
             </div>
           </div>

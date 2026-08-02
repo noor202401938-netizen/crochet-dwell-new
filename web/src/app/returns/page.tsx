@@ -66,7 +66,7 @@ export default function ReturnsPage() {
               <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-accent/80 mb-3 block">Our Policy</span>
               <h1 className="text-4xl md:text-6xl font-serif font-light text-[#F9EADA] leading-tight mb-4">Returns & Exchanges</h1>
               <p className="text-white/65 font-light max-w-xl leading-relaxed text-sm md:text-base">
-                We want you to love every piece. If something isn't right, contact us within 7 days of delivery and we'll make it right.
+                We want you to love every piece. If something isn&apos;t right, contact us within 7 days of delivery and we&apos;ll make it right.
               </p>
             </div>
           </div>
