@@ -83,10 +83,7 @@ export default function Navbar() {
                   height={42}
                   className="w-10 h-10 object-cover rounded-full border-2 border-primary/20 shadow-sm"
                 />
-                <div className="flex flex-col leading-none">
-                  <span className="font-serif text-lg font-bold tracking-widest text-foreground uppercase">Crochet Dwell</span>
-                  <span className="font-serif text-[9px] tracking-[0.25em] uppercase text-accent transition-smooth font-semibold mt-1">Handmade with Love</span>
-                </div>
+                <span className="font-serif text-lg font-bold tracking-widest text-foreground uppercase">Crochet Dwell</span>
               </Link>
             </div>
 
