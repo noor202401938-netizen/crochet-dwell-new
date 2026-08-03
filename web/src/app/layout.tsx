@@ -71,6 +71,12 @@ export const metadata: Metadata = {
     locale: "en_PK",
     type: "website"
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Crochet Dwell | Best Online Handmade Crochet & Jewellery in Pakistan",
+    description: "Discover handcrafted crochet bags, toys, and artisan beaded jewellery made with love.",
+    images: ["/logo.jpeg"],
+  },
   robots: {
     index: true,
     follow: true,
