@@ -51,9 +51,12 @@ export const metadata: Metadata = {
     canonical: "/"
   },
   icons: {
-    icon: "/logo.jpeg",
-    shortcut: "/logo.jpeg",
-    apple: "/logo.jpeg",
+    icon: [
+      { url: '/logo.jpeg', type: 'image/jpeg' },
+      { url: '/favicon.ico', type: 'image/x-icon' },
+    ],
+    shortcut: '/logo.jpeg',
+    apple: '/logo.jpeg',
   },
   openGraph: {
     title: "Crochet Dwell | Best Online Handmade Crochet & Jewellery in Pakistan",
