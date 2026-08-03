@@ -131,6 +131,9 @@ export default function Navbar() {
                       Admin
                     </Link>
                   )}
+                  <Link href="/profile" className="text-foreground/80 hover:text-primary transition-smooth flex items-center gap-1 text-xs font-semibold" title="My Profile">
+                    <User className="w-4 h-4" /> {user.fullName.split(' ')[0]}
+                  </Link>
                   <button
                     onClick={handleLogout}
                     className="text-xs font-semibold text-gray-500 hover:text-red-500 transition-smooth border-none bg-transparent cursor-pointer"
@@ -194,6 +197,13 @@ export default function Navbar() {
             </Link>
             {user ? (
               <>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-md text-base font-medium text-foreground/80 hover:bg-primary/5 hover:text-primary flex items-center gap-2"
+                >
+                  <User className="w-4 h-4" /> My Profile
+                </Link>
                 {user.isAdmin && (
                   <Link
                     href="/admin"
