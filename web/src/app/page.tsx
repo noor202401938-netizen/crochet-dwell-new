@@ -454,17 +454,16 @@ export default function Home() {
       </section>
 
       {/* Loved by Our Community / Testimonials */}
-      <section className="py-24 bg-background border-b border-border/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal animation="fade-up">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <h2 className="text-3xl md:text-5xl font-serif font-light text-foreground mb-4">Loved by Our Community</h2>
-      {/* Customer Reviews Section */}
       <section className="py-24 bg-card border-b border-border/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal animation="fade-up">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-3xl md:text-5xl font-serif font-light text-foreground mb-4">Crafted for Delight</h2>
+              <h2 className="text-3xl md:text-5xl font-serif font-light text-foreground mb-4">Loved by Our Community</h2>
+              <div className="flex items-center justify-center gap-2 mb-4 text-accent">
+                <div className="w-8 h-[1px] bg-current" />
+                <span className="text-xs">♡</span>
+                <div className="w-8 h-[1px] bg-current" />
+              </div>
               <p className="text-gray-750 font-light text-sm">Hear from our community of handmade lovers.</p>
             </div>
           </ScrollReveal>
@@ -507,6 +506,26 @@ export default function Home() {
                 </div>
               </div>
             </ScrollReveal>
+
+            <ScrollReveal animation="fade-up" delay={300}>
+              <div className="bg-background border border-border/40 rounded-3xl p-8 card-hover h-full flex flex-col justify-between">
+                <div>
+                  <div className="flex gap-1 text-amber-400 mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-gray-750 font-light italic leading-relaxed mb-6">
+                    &ldquo;Finest crochet craftsmanship in Pakistan! The soft cotton headband is so comfortable and fits perfectly.&rdquo;
+                  </p>
+                </div>
+                <div>
+                  <span className="font-bold text-sm text-foreground block">Zainab S.</span>
+                  <span className="text-xs text-gray-500 font-light">Verified Buyer, Islamabad</span>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
         </div>
       </section>
 
