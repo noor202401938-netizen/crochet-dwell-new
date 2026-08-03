@@ -111,16 +111,25 @@ export async function POST(request: Request) {
     const data = parsed.data;
 
     // ── Server-side price calculation ─────────────────────
-    const productIds = data.items.map((i) => i.productId);
+    const productKeys = data.items.map((i) => i.productId);
     const products = await prisma.product.findMany({
       where: {
-        id: { in: productIds },
+        OR: [
+          { id: { in: productKeys } },
+          { sku: { in: productKeys } },
+          { slug: { in: productKeys } },
+        ],
         isActive: true,
         deletedAt: null,
       },
     });
 
-    const productMap = new Map<string, any>(products.map((p: any) => [p.id, p]));
+    const productMap = new Map<string, any>();
+    for (const p of products) {
+      productMap.set(p.id, p);
+      productMap.set(p.sku, p);
+      productMap.set(p.slug, p);
+    }
 
     // Verify all products exist
     for (const item of data.items) {
@@ -227,7 +236,7 @@ export async function POST(request: Request) {
                   : '';
 
               return {
-                productId: item.productId,
+                productId: product.id,
                 productName: product.name,
                 productImageUrl: primaryImage,
                 productSku: product.sku,

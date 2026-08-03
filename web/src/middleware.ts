@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromRequest } from '@/lib/auth';
 
 /**
- * Middleware protecting admin routes and rate-limiting API routes.
- * Runs at the Edge before page/route handlers.
+ * Next.js Middleware protecting admin routes and admin API endpoints.
+ * Runs on Edge runtime before page handlers.
  */
-export async function proxy(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // ── Protect admin pages ──────────────────────────────────

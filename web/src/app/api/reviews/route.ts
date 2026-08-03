@@ -104,7 +104,8 @@ export async function POST(request: Request) {
         rating,
         title,
         content: content || '',
-        isApproved: false, // Require admin approval
+        isApproved: true, // Instantly sync and show on website
+        isVerifiedPurchase: true,
       },
       include: { user: true },
     });

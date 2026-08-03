@@ -1,7 +1,7 @@
 "use client";
 
 import { useCartStore } from '@/store/cartStore';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, AlertCircle, Truck } from 'lucide-react';
 
@@ -22,8 +22,51 @@ export default function Checkout() {
   const [postalCode, setPostalCode] = useState('');
   const [shippingMethod, setShippingMethod] = useState('Standard Delivery');
 
+  // Saved user addresses
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [selectedAddrId, setSelectedAddrId] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/user/addresses')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.addresses && data.addresses.length > 0) {
+          setSavedAddresses(data.addresses);
+          const defaultAddr = data.addresses.find((a: any) => a.isDefaultShipping) || data.addresses[0];
+          if (defaultAddr) {
+            setSelectedAddrId(defaultAddr.id);
+            setStreet(defaultAddr.street || '');
+            setCity(defaultAddr.city || '');
+            setPostalCode(defaultAddr.postalCode || '');
+            if (defaultAddr.phone) setPhone(defaultAddr.phone);
+          }
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.user) {
+          setName((prev) => prev || data.user.fullName || '');
+          setEmail((prev) => prev || data.user.email || '');
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSelectSavedAddress = (id: string) => {
+    setSelectedAddrId(id);
+    const addr = savedAddresses.find((a) => a.id === id);
+    if (addr) {
+      setStreet(addr.street || '');
+      setCity(addr.city || '');
+      setPostalCode(addr.postalCode || '');
+      if (addr.phone) setPhone(addr.phone);
+    }
+  };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +141,40 @@ export default function Checkout() {
           {/* Shipping & Payment */}
           <div className="lg:col-span-2 space-y-8">
             <div>
-              <h2 className="text-2xl font-serif font-bold text-gray-900 mb-6">Delivery Address</h2>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-serif font-bold text-gray-900">Delivery Address</h2>
+                {savedAddresses.length > 0 && (
+                  <span className="text-xs text-green-700 bg-green-50 px-3 py-1 rounded-full border border-green-200 font-semibold">
+                    ✓ Saved addresses loaded
+                  </span>
+                )}
+              </div>
+
+              {savedAddresses.length > 0 && (
+                <div className="mb-6 bg-card border border-border/80 rounded-2xl p-4 space-y-2">
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    Select Saved Location
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {savedAddresses.map((addr) => (
+                      <button
+                        type="button"
+                        key={addr.id}
+                        onClick={() => handleSelectSavedAddress(addr.id)}
+                        className={`text-left p-3.5 rounded-xl border text-xs transition-smooth ${
+                          selectedAddrId === addr.id
+                            ? 'border-primary bg-primary/5 font-medium shadow-sm'
+                            : 'border-border hover:border-gray-400 bg-background/50'
+                        }`}
+                      >
+                        <span className="font-bold text-primary block">{addr.label || 'Home'}</span>
+                        <span className="text-gray-700 block truncate">{addr.street}</span>
+                        <span className="text-gray-500 block">{addr.city}, {addr.postalCode}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>

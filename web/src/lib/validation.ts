@@ -51,7 +51,7 @@ export const UpdateProductSchema = CreateProductSchema.partial().extend({
 /* ─── Orders ───────────────────────────────────────────────── */
 
 const OrderItemSchema = z.object({
-  productId: z.string().uuid('Invalid product ID'),
+  productId: z.string().min(1, 'Product ID or SKU is required'),
   quantity: z.number().int().min(1).max(100),
 });
 

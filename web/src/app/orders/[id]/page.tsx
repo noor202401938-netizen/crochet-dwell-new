@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ChevronRight, Download, Package, Truck, Smile, Calendar, ArrowRight } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Download, Package, Truck, Smile, Calendar, ArrowRight, Star, MessageSquareQuote } from 'lucide-react';
 
 interface OrderItem {
   productId: string;
@@ -129,6 +129,11 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
         </div>
       </div>
 
+      {/* Delivered Order - Leave a Review Section */}
+      {order.status.toLowerCase() === 'delivered' && (
+        <OrderReviewSection items={order.items} />
+      )}
+
       {/* Invoice Details */}
       <div className="bg-card border border-border/50 rounded-3xl p-8 shadow-premium">
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-border">
@@ -192,6 +197,144 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
           Return to Shop <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
+    </div>
+  );
+}
+
+function OrderReviewSection({ items }: { items: OrderItem[] }) {
+  const [selectedProductId, setSelectedProductId] = useState(items[0]?.productId || '');
+  const [rating, setRating] = useState(5);
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+
+    if (!selectedProductId || !title) {
+      setError('Please select a product and write a review title.');
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId: selectedProductId,
+          rating,
+          title,
+          content,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        setSubmitted(true);
+      } else {
+        setError(data.error || 'Failed to submit review');
+      }
+    } catch {
+      setError('An error occurred while submitting your review.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="bg-card border border-primary/20 rounded-3xl p-8 mb-10 shadow-premium">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center border border-amber-200">
+          <Star className="w-5 h-5 fill-current" />
+        </div>
+        <div>
+          <h2 className="text-xl font-serif font-bold text-gray-900">Your Order has been Delivered!</h2>
+          <p className="text-xs text-gray-500">Share your experience with other handmade crochet enthusiasts.</p>
+        </div>
+      </div>
+
+      {submitted ? (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-6 rounded-2xl text-center animate-slide-up">
+          <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
+          <h3 className="font-bold text-base mb-1">Thank you for your feedback!</h3>
+          <p className="text-xs text-emerald-700">Your review is published and synced live across the site.</p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmitReview} className="space-y-5">
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-3.5 rounded-xl">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Select Item to Review</label>
+            <select
+              value={selectedProductId}
+              onChange={(e) => setSelectedProductId(e.target.value)}
+              className="w-full bg-background border border-border px-4 py-3 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-primary"
+            >
+              {items.map((i) => (
+                <option key={i.productId} value={i.productId}>
+                  {i.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Rating</label>
+            <div className="flex gap-2">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  type="button"
+                  key={star}
+                  onClick={() => setRating(star)}
+                  className="p-1.5 focus:outline-none transition-transform hover:scale-110"
+                >
+                  <Star className={`w-6 h-6 ${star <= rating ? 'text-amber-400 fill-amber-400' : 'text-gray-300'}`} />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Review Headline</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              placeholder="e.g. Absolutely loved the quality and craftsmanship!"
+              className="w-full bg-background border border-border px-4 py-3 rounded-xl text-xs text-gray-900 focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Review Details (Optional)</label>
+            <textarea
+              rows={3}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Tell us what you liked about this item..."
+              className="w-full bg-background border border-border px-4 py-3 rounded-xl text-xs text-gray-900 focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="btn-lift bg-primary text-white text-xs font-semibold px-6 py-3 rounded-xl transition-smooth disabled:opacity-50"
+          >
+            {submitting ? 'Submitting Review...' : 'Submit Verified Review'}
+          </button>
+        </form>
+      )}
     </div>
   );
 }
