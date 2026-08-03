@@ -6,7 +6,7 @@ html {
 }
 
 :root {
-  --background: #F9EADA;
+  --background: #FAF6F0;
   --foreground: #1E1B4B;
   --primary: #1E1B4B;
   --primary-foreground: #FFFFFF;
@@ -15,16 +15,16 @@ html {
   --border: rgba(30, 27, 75, 0.15);
 
   /* Light Theme Grays */
-  --color-gray-50: #FAF8F6;
-  --color-gray-100: #F4EFEA;
-  --color-gray-200: #E6DCCE;
-  --color-gray-300: #D0C2B0;
-  --color-gray-400: #B7A48E;
-  --color-gray-500: #9B8770;
-  --color-gray-600: #7E6B56;
-  --color-gray-700: #625241;
-  --color-gray-800: #463B2F;
-  --color-gray-900: #2C251E;
+  --color-gray-50: #FDFBF8;
+  --color-gray-100: #F7F3EE;
+  --color-gray-200: #EBE4DB;
+  --color-gray-300: #D8CCC0;
+  --color-gray-400: #BCAE9F;
+  --color-gray-500: #9F8E7F;
+  --color-gray-600: #7F7062;
+  --color-gray-700: #625549;
+  --color-gray-800: #463C33;
+  --color-gray-900: #2C2620;
   --color-gray-950: #1C1815;
 }
 
@@ -39,7 +39,7 @@ html {
   --color-muted-iris: #9293B5;
   --color-lilac-ash: #8B7EC8;
   --color-night-atlas: #1E1B4B;
-  --color-cream-drift: #F9EADA;
+  --color-cream-drift: #FAF6F0;
   --font-serif: var(--font-serif);
   --font-script: 'Alex Brush', cursive;
 
@@ -79,13 +79,13 @@ body {
 
 .dark-section {
   background-color: #1E1B4B;
-  color: #F9EADA;
+  color: #FAF6F0;
   --background: #1E1B4B;
-  --foreground: #F9EADA;
-  --primary: #F9EADA;
+  --foreground: #FAF6F0;
+  --primary: #FAF6F0;
   --primary-foreground: #1E1B4B;
   --card: #252155;
-  --border: rgba(249, 234, 218, 0.15);
+  --border: rgba(250, 246, 240, 0.15);
 
   /* Dark Theme Grays */
   --color-gray-50: #1E1B4B;
@@ -97,7 +97,7 @@ body {
   --color-gray-600: #B4B5D0;
   --color-gray-700: #D0D1E6;
   --color-gray-800: #EAEBF5;
-  --color-gray-900: #F9EADA;
+  --color-gray-900: #FAF6F0;
   --color-gray-950: #120F30;
 }
 

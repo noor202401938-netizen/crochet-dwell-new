@@ -37,7 +37,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-[#1E1B4B] text-[#F9EADA] mt-auto">
+    <footer className="bg-[#1E1B4B] text-[#FAF6F0] mt-auto">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-4 gap-12">
         {/* Col 1: Branding & Socials */}
@@ -51,7 +51,7 @@ export default function Footer() {
               className="w-12 h-12 object-cover rounded-full border-2 border-white/20 shadow-md"
             />
             <div className="flex flex-col leading-none">
-              <span className="font-serif text-2xl font-bold tracking-widest text-[#F9EADA] uppercase">Crochet Dwell</span>
+              <span className="font-serif text-2xl font-bold tracking-widest text-[#FAF6F0] uppercase">Crochet Dwell</span>
               <span className="font-serif text-[9px] tracking-[0.25em] uppercase text-white/60 font-semibold mt-1.5">Handmade with Love</span>
             </div>
           </div>
@@ -74,7 +74,7 @@ export default function Footer() {
 
         {/* Col 2: Quick Links */}
         <div>
-          <h3 className="text-[#F9EADA] font-serif font-bold text-base mb-6">Quick Links</h3>
+          <h3 className="text-[#FAF6F0] font-serif font-bold text-base mb-6">Quick Links</h3>
           <ul className="space-y-3 text-sm font-light text-white/70">
             <li><Link href="/" className="hover:text-white transition-smooth">Home</Link></li>
             <li><Link href="/shop" className="hover:text-white transition-smooth">Shop</Link></li>
@@ -86,7 +86,7 @@ export default function Footer() {
 
         {/* Col 3: Customer Care */}
         <div>
-          <h3 className="text-[#F9EADA] font-serif font-bold text-base mb-6">Customer Care</h3>
+          <h3 className="text-[#FAF6F0] font-serif font-bold text-base mb-6">Customer Care</h3>
           <ul className="space-y-3 text-sm font-light text-white/70">
             <li><Link href="/shipping" className="hover:text-white transition-smooth">Shipping &amp; Delivery</Link></li>
             <li><Link href="/returns" className="hover:text-white transition-smooth">Returns &amp; Exchanges</Link></li>
@@ -98,17 +98,17 @@ export default function Footer() {
 
         {/* Col 4: Newsletter */}
         <div className="flex flex-col space-y-4">
-          <h3 className="text-[#F9EADA] font-serif font-bold text-base mb-2">Newsletter</h3>
+          <h3 className="text-[#FAF6F0] font-serif font-bold text-base mb-2">Newsletter</h3>
           <p className="text-sm text-white/70 font-light">
             Stay updated with our latest collections and offers.
           </p>
           {success ? (
-            <div className="animate-slide-up bg-white/10 border border-white/20 text-[#F9EADA] rounded-2xl p-4 text-xs font-semibold flex items-center gap-2">
+            <div className="animate-slide-up bg-white/10 border border-white/20 text-[#FAF6F0] rounded-2xl p-4 text-xs font-semibold flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-accent shrink-0" />
               <span>Subscribed successfully!</span>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex items-center bg-[#F9EADA] rounded-full overflow-hidden border border-white/10 p-1">
+            <form onSubmit={handleSubmit} className="flex items-center bg-[#FAF6F0] rounded-full overflow-hidden border border-white/10 p-1">
               <input
                 type="email"
                 value={email}
@@ -123,10 +123,10 @@ export default function Footer() {
                 type="submit"
                 disabled={submitting}
                 aria-label="Subscribe to newsletter"
-                className="btn-lift bg-[#1E1B4B] hover:bg-[#2a265e] text-[#F9EADA] p-2.5 rounded-full transition-smooth flex items-center justify-center disabled:opacity-50"
+                className="btn-lift bg-[#1E1B4B] hover:bg-[#2a265e] text-[#FAF6F0] p-2.5 rounded-full transition-smooth flex items-center justify-center disabled:opacity-50"
               >
                 {submitting ? (
-                  <span className="w-3.5 h-3.5 border-2 border-[#F9EADA]/30 border-t-[#F9EADA] rounded-full animate-spin-slow" />
+                  <span className="w-3.5 h-3.5 border-2 border-[#FAF6F0]/30 border-t-[#FAF6F0] rounded-full animate-spin-slow" />
                 ) : (
                   <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -140,10 +140,10 @@ export default function Footer() {
       </div>
 
       {/* Sub-Footer Bar */}
-      <div className="bg-[#120F30] text-[#F9EADA]/50 text-xs py-4 border-t border-white/10">
+      <div className="bg-[#120F30] text-[#FAF6F0]/50 text-xs py-4 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-2">
           <p>© 2026 Crochet Dwell. All rights reserved.</p>
-          <p className="font-serif italic text-[#F9EADA]/70 flex items-center gap-1">
+          <p className="font-serif italic text-[#FAF6F0]/70 flex items-center gap-1">
             Handmade with <span className="text-[#8B7EC8]">♥</span> all over the world.
           </p>
         </div>
