@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { ShoppingCart, Edit, Info, Eye, Check } from 'lucide-react';
+import { ShoppingCart, Edit, Info, Eye, Check, Download, Star, Mail, CheckCircle2 } from 'lucide-react';
 
 interface OrderItem {
   productId: string;
@@ -35,6 +35,35 @@ export default function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [requestingReview, setRequestingReview] = useState(false);
+  const [reviewMessage, setReviewMessage] = useState<string | null>(null);
+
+  const handleDownloadInvoice = (order: Order) => {
+    // Navigate to Printable Invoice / Receipt
+    window.open(`/orders/${order.id}`, '_blank');
+  };
+
+  const handleRequestReview = async (orderId: string) => {
+    setRequestingReview(true);
+    setReviewMessage(null);
+    try {
+      const res = await fetch('/api/admin/request-review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setReviewMessage('Review request sent to customer email successfully!');
+      } else {
+        alert(data.error || 'Failed to send review request');
+      }
+    } catch {
+      alert('Error requesting review');
+    } finally {
+      setRequestingReview(false);
+    }
+  };
 
   useEffect(() => {
     fetchOrders();
@@ -200,6 +229,32 @@ export default function AdminOrders() {
                   <span>Grand Total</span>
                   <span className="font-serif">Rs. {selectedOrder.totalAmount.toLocaleString()}</span>
                 </div>
+              </div>
+
+              {/* Admin Actions: Invoice & Review Request */}
+              <div className="border-t border-gray-100 pt-5 space-y-3">
+                {reviewMessage && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center gap-1.5 animate-slide-up">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>{reviewMessage}</span>
+                  </div>
+                )}
+
+                <button
+                  onClick={() => handleDownloadInvoice(selectedOrder)}
+                  className="w-full py-2.5 px-4 bg-gray-900 hover:bg-primary text-white text-xs font-semibold rounded-xl transition-smooth flex items-center justify-center gap-2 shadow-sm"
+                >
+                  <Download className="w-4 h-4" /> Download / Print Invoice
+                </button>
+
+                <button
+                  onClick={() => handleRequestReview(selectedOrder.id)}
+                  disabled={requestingReview}
+                  className="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold rounded-xl transition-smooth flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  <Star className="w-4 h-4 text-amber-600 fill-amber-500" />
+                  {requestingReview ? 'Sending Request...' : 'Request Customer Review'}
+                </button>
               </div>
             </div>
           ) : (

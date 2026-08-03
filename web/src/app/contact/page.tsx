@@ -23,19 +23,15 @@ export default function Contact() {
     setSubmitting(true);
 
     try {
-      const res = await fetch('https://formspree.io/f/xbdnveog', {
+      const res = await fetch('/api/inquiries', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
           email,
           subject,
           message,
           category,
-          _subject: `New Contact Submission: ${subject}`,
         }),
       });
 
