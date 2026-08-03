@@ -1,6 +1,7 @@
 "use client";
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { BarChart3, Package, ShoppingCart, MessageSquare, Star, ArrowLeft, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -68,10 +69,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Admin Sidebar */}
       <aside className="w-full md:w-64 bg-gray-900 text-white shrink-0 flex flex-col p-6">
         <div className="mb-10">
-          <Link href="/admin" className="text-2xl font-serif font-bold text-primary tracking-wide block">
-            Admin Panel
+          <Link href="/admin" className="flex items-center gap-3 group">
+            <Image
+              src="/logo.jpeg"
+              alt="Crochet Dwell Logo"
+              width={36}
+              height={36}
+              className="w-9 h-9 object-cover rounded-full border border-white/20 shadow-sm"
+            />
+            <div>
+              <span className="text-xl font-serif font-bold text-primary tracking-wide block">Admin Panel</span>
+              <p className="text-xs text-gray-400 mt-0.5 truncate">{user.fullName}</p>
+            </div>
           </Link>
-          <p className="text-xs text-gray-400 mt-1 truncate">{user.fullName}</p>
         </div>
 
         <nav className="space-y-2 flex-grow">

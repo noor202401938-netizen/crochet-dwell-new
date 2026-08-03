@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Sparkles } from 'lucide-react';
 
 export default function Footer() {
@@ -41,9 +42,18 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-4 gap-12">
         {/* Col 1: Branding & Socials */}
         <div className="flex flex-col space-y-6">
-          <div className="flex flex-col leading-none">
-            <span className="font-serif text-2xl font-bold tracking-widest text-[#F9EADA] uppercase">Crochet Dwell</span>
-            <span className="font-serif text-[9px] tracking-[0.25em] uppercase text-white/60 font-semibold mt-1.5">Handmade with Love</span>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logo.jpeg"
+              alt="Crochet Dwell Logo"
+              width={48}
+              height={48}
+              className="w-12 h-12 object-cover rounded-full border-2 border-white/20 shadow-md"
+            />
+            <div className="flex flex-col leading-none">
+              <span className="font-serif text-2xl font-bold tracking-widest text-[#F9EADA] uppercase">Crochet Dwell</span>
+              <span className="font-serif text-[9px] tracking-[0.25em] uppercase text-white/60 font-semibold mt-1.5">Handmade with Love</span>
+            </div>
           </div>
           <p className="text-sm text-white/70 font-light leading-relaxed">
             Thank you for supporting handmade and small business. Every piece is crafted with patience and love to bring joy and beauty to your everyday.

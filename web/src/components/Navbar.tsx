@@ -1,6 +1,7 @@
 "use client";
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { ShoppingBag, Heart, Menu, X, User } from 'lucide-react';
@@ -74,9 +75,18 @@ export default function Navbar() {
         >
           <div className="flex justify-between items-center h-full">
             <div className="flex items-center">
-              <Link href="/" className="flex flex-col leading-none select-none group transition-transform duration-200 hover:scale-[1.03]">
-                <span className="font-serif text-lg font-bold tracking-widest text-foreground uppercase">Crochet Dwell</span>
-                <span className="font-serif text-[9px] tracking-[0.25em] uppercase text-accent transition-smooth font-semibold mt-1">Handmade with Love</span>
+              <Link href="/" className="flex items-center gap-3 select-none group transition-transform duration-200 hover:scale-[1.03]">
+                <Image
+                  src="/logo.jpeg"
+                  alt="Crochet Dwell Logo"
+                  width={42}
+                  height={42}
+                  className="w-10 h-10 object-cover rounded-full border-2 border-primary/20 shadow-sm"
+                />
+                <div className="flex flex-col leading-none">
+                  <span className="font-serif text-lg font-bold tracking-widest text-foreground uppercase">Crochet Dwell</span>
+                  <span className="font-serif text-[9px] tracking-[0.25em] uppercase text-accent transition-smooth font-semibold mt-1">Handmade with Love</span>
+                </div>
               </Link>
             </div>
 

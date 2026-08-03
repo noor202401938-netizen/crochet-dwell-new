@@ -50,6 +50,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/"
   },
+  icons: {
+    icon: "/logo.jpeg",
+    shortcut: "/logo.jpeg",
+    apple: "/logo.jpeg",
+  },
   openGraph: {
     title: "Crochet Dwell | Best Online Handmade Crochet & Jewellery in Pakistan",
     description: "Premium handcrafted crochet bags, toys, necklaces, and earrings made with love. nationwide shipping in Pakistan.",
@@ -57,10 +62,10 @@ export const metadata: Metadata = {
     siteName: "Crochet Dwell",
     images: [
       {
-        url: "/images/hero_crochet_collection.png",
-        width: 1200,
-        height: 630,
-        alt: "Crochet Dwell Handmade Collection"
+        url: "/logo.jpeg",
+        width: 800,
+        height: 800,
+        alt: "Crochet Dwell Logo & Collection"
       }
     ],
     locale: "en_PK",
