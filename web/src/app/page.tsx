@@ -164,21 +164,9 @@ export default function Home() {
             </div>
           </ScrollReveal>
 
-          {/* Right Showcase Image */}
+          {/* Right Showcase Multi-Image Carousel / Collage */}
           <ScrollReveal animation="fade-in" duration={900} delay={300} className="lg:col-span-6 w-full">
-              <div className="relative w-full max-w-md mx-auto lg:max-w-none">
-                <div className="absolute inset-0 bg-border/20 rounded-3xl translate-x-4 translate-y-4 -z-10" />
-                <img 
-                  src="/images/hero_crochet_collection.png" 
-                  alt="Handcrafted Crochet Collection" 
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  width={600}
-                  height={750}
-                  className="animate-float w-full h-auto object-cover aspect-[4/5] rounded-3xl shadow-premium border border-border/40"
-                />
-              </div>
+            <HeroImageSlider />
           </ScrollReveal>
         </div>
       </section>
@@ -471,69 +459,54 @@ export default function Home() {
           <ScrollReveal animation="fade-up">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <h2 className="text-3xl md:text-5xl font-serif font-light text-foreground mb-4">Loved by Our Community</h2>
-              <div className="flex items-center justify-center gap-2 mb-4 text-accent">
-                <div className="w-8 h-[1px] bg-current" />
-                <span className="text-xs">♡</span>
-                <div className="w-8 h-[1px] bg-current" />
-              </div>
-              <p className="text-gray-750 font-light">Hear from our delighted customers across the country.</p>
+      {/* Customer Reviews Section */}
+      <section className="py-24 bg-card border-b border-border/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal animation="fade-up">
+            <div className="text-center max-w-2xl mx-auto mb-16">
+              <h2 className="text-3xl md:text-5xl font-serif font-light text-foreground mb-4">Crafted for Delight</h2>
+              <p className="text-gray-750 font-light text-sm">Hear from our community of handmade lovers.</p>
             </div>
           </ScrollReveal>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <ScrollReveal animation="fade-up" delay={0}>
-              <div className="p-8 bg-card rounded-2xl border border-border/30 transition-smooth hover:scale-[1.01] hover:shadow-premium h-full">
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-accent text-accent" />)}
+              <div className="bg-background border border-border/40 rounded-3xl p-8 card-hover h-full flex flex-col justify-between">
+                <div>
+                  <div className="flex gap-1 text-amber-400 mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-gray-750 font-light italic leading-relaxed mb-6">
+                    &ldquo;The crochet handbag exceeded my expectations! Beautiful quality, sturdy yarn, and the custom color tone matched my outfit perfectly.&rdquo;
+                  </p>
                 </div>
-                <p className="text-gray-800 italic mb-6 leading-relaxed font-light text-sm">
-                  "I ordered a blanket for my daughter and it is absolutely stunning! The quality is amazing and it arrived so quickly. Highly recommend!"
-                </p>
-                <h4 className="font-serif font-semibold text-foreground text-sm">— Amina K., Lahore</h4>
+                <div>
+                  <span className="font-bold text-sm text-foreground block">Ayesha K.</span>
+                  <span className="text-xs text-gray-500 font-light">Verified Buyer, Lahore</span>
+                </div>
               </div>
             </ScrollReveal>
+
             <ScrollReveal animation="fade-up" delay={150}>
-              <div className="p-8 bg-card rounded-2xl border border-border/30 transition-smooth hover:scale-[1.01] hover:shadow-premium h-full">
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-accent text-accent" />)}
+              <div className="bg-background border border-border/40 rounded-3xl p-8 card-hover h-full flex flex-col justify-between">
+                <div>
+                  <div className="flex gap-1 text-amber-400 mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-gray-750 font-light italic leading-relaxed mb-6">
+                    &ldquo;The beaded necklace is so unique! People keep asking me where I bought it. Arrived beautifully packaged with a sweet note.&rdquo;
+                  </p>
                 </div>
-                <p className="text-gray-800 italic mb-6 leading-relaxed font-light text-sm">
-                  "As someone who appreciates handmade crafts, this is exactly what I was looking for. Every detail is perfect. Will definitely order again!"
-                </p>
-                <h4 className="font-serif font-semibold text-foreground text-sm">— Fatima M., Karachi</h4>
+                <div>
+                  <span className="font-bold text-sm text-foreground block">Mariam R.</span>
+                  <span className="text-xs text-gray-500 font-light">Verified Buyer, Karachi</span>
+                </div>
               </div>
             </ScrollReveal>
-            <ScrollReveal animation="fade-up" delay={300}>
-              <div className="p-8 bg-card rounded-2xl border border-border/30 transition-smooth hover:scale-[1.01] hover:shadow-premium h-full">
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-accent text-accent" />)}
-                </div>
-                <p className="text-gray-800 italic mb-6 leading-relaxed font-light text-sm">
-                  "Perfect gift for my sister. She wore the crochet jewelry to work and got so many compliments. Thank you for the beautiful craftsmanship!"
-                </p>
-                <h4 className="font-serif font-semibold text-foreground text-sm">— Saad A., Islamabad</h4>
-              </div>
-            </ScrollReveal>
-          </div>
-          <ScrollReveal animation="fade-in" duration={900}>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center bg-card border border-border/30 py-12 rounded-3xl px-6">
-              <div>
-                <span className="block text-4xl font-serif font-light text-primary mb-2">1,200+</span>
-                <span className="text-xs text-gray-700 uppercase tracking-widest font-serif font-semibold">Happy Customers</span>
-              </div>
-              <div>
-                <span className="block text-4xl font-serif font-light text-primary mb-2">4,500+</span>
-                <span className="text-xs text-gray-700 uppercase tracking-widest font-serif font-semibold">5-Star Reviews</span>
-              </div>
-              <div>
-                <span className="block text-4xl font-serif font-light text-primary mb-2">2,000+</span>
-                <span className="text-xs text-gray-700 uppercase tracking-widest font-serif font-semibold">Unique Pieces</span>
-              </div>
-              <div>
-                <span className="block text-4xl font-serif font-light text-primary mb-2">15+</span>
-                <span className="text-xs text-gray-700 uppercase tracking-widest font-serif font-semibold">Countries Shipped</span>
-              </div>
-            </div>
-          </ScrollReveal>
         </div>
       </section>
 
@@ -592,5 +565,90 @@ export default function Home() {
         </ScrollReveal>
       </section>
     </main>
+  );
+}
+
+function HeroImageSlider() {
+  const images = [
+    {
+      url: '/images/hero_crochet_collection.png',
+      alt: 'Handcrafted Crochet Masterpieces',
+      tag: 'Featured Collection',
+    },
+    {
+      url: '/images/hero_crochet_2.png',
+      alt: 'Luxury Handcrafted Crochet Handbag',
+      tag: 'Handbags & Purses',
+    },
+    {
+      url: '/images/hero_crochet_3.png',
+      alt: 'Artisan Beaded Jewelry & Accessories',
+      tag: 'Beaded Jewelry',
+    },
+  ];
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % images.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [images.length]);
+
+  return (
+    <div className="relative w-full max-w-md mx-auto lg:max-w-none">
+      {/* Soft Backdrop Shadow Frame */}
+      <div className="absolute inset-0 bg-accent/15 rounded-3xl translate-x-4 translate-y-4 -z-10 transition-all duration-500" />
+
+      {/* Main Image Slider Frame */}
+      <div className="relative w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-premium border border-border/40 bg-card group">
+        {images.map((img, idx) => (
+          <div
+            key={img.url}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+              idx === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+            }`}
+          >
+            <img
+              src={img.url}
+              alt={img.alt}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              fetchPriority={idx === 0 ? 'high' : 'low'}
+              decoding="async"
+              width={600}
+              height={750}
+              className="animate-float w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            {/* Overlay Tag */}
+            <div className="absolute bottom-6 left-6 right-6 bg-card/85 backdrop-blur-md border border-border/60 p-4 rounded-2xl shadow-lg flex justify-between items-center transition-all duration-300">
+              <div>
+                <span className="text-[10px] uppercase font-bold tracking-widest text-accent block">✦ {img.tag}</span>
+                <span className="text-xs font-serif font-bold text-foreground block truncate">{img.alt}</span>
+              </div>
+              <span className="text-xs font-semibold text-primary/80 bg-primary/10 px-2.5 py-1 rounded-full">
+                0{idx + 1} / 0{images.length}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Thumbnail Selector Dots */}
+      <div className="flex justify-center items-center gap-3 mt-6">
+        {images.map((img, idx) => (
+          <button
+            key={idx}
+            onClick={() => setCurrentIndex(idx)}
+            className={`transition-all duration-300 rounded-full ${
+              idx === currentIndex
+                ? 'w-8 h-2.5 bg-primary shadow-sm'
+                : 'w-2.5 h-2.5 bg-primary/25 hover:bg-primary/50'
+            }`}
+            aria-label={`Show image ${idx + 1}`}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
