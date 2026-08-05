@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ChevronRight, Download, Package, Truck, Smile, Calendar, ArrowRight, Star, MessageSquareQuote } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Download, Package, Truck, Smile, Calendar, ArrowRight, Star, MessageSquareQuote, X } from 'lucide-react';
 
 interface OrderItem {
   productId: string;
@@ -36,6 +36,15 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
   const { id } = use(params);
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [returnRequest, setReturnRequest] = useState<any>(null);
+  const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
+  const [returnReason, setReturnReason] = useState('Defective/Damaged');
+  const [returnExplanation, setReturnExplanation] = useState('');
+  const [returnQuantities, setReturnQuantities] = useState<Record<string, number>>({});
+  const [returnSelected, setReturnSelected] = useState<Record<string, boolean>>({});
+  const [submittingReturn, setSubmittingReturn] = useState(false);
+  const [returnError, setReturnError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`/api/orders/${id}`)
@@ -43,12 +52,110 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
       .then((data) => {
         setOrder(data);
         setLoading(false);
+        if (data?.items) {
+          const initialQuantities: Record<string, number> = {};
+          const initialSelected: Record<string, boolean> = {};
+          data.items.forEach((item: any) => {
+            initialQuantities[item.productId] = 1;
+            initialSelected[item.productId] = false;
+          });
+          setReturnQuantities(initialQuantities);
+          setReturnSelected(initialSelected);
+        }
       })
       .catch((err) => {
         console.error(err);
         setLoading(false);
       });
+
+    // Check if current user is admin
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.user?.isAdmin) {
+          setIsAdmin(true);
+        }
+      })
+      .catch((err) => {
+        console.error('Auth check error:', err);
+      });
+
+    // Fetch active return request
+    fetch(`/api/orders/${id}/returns`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.returnRequest) {
+          setReturnRequest(data.returnRequest);
+        }
+      })
+      .catch((err) => console.error('Fetch return request error:', err));
   }, [id]);
+
+  const handleSubmitReturn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmittingReturn(true);
+    setReturnError(null);
+
+    const itemsToReturn = order?.items
+      .filter((item) => returnSelected[item.productId])
+      .map((item) => ({
+        productId: item.productId,
+        quantity: returnQuantities[item.productId] || 1,
+      }));
+
+    if (!itemsToReturn || itemsToReturn.length === 0) {
+      setReturnError('Please select at least one item to return.');
+      setSubmittingReturn(false);
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/orders/${id}/returns`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reason: returnReason,
+          explanation: returnExplanation,
+          items: itemsToReturn,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        setReturnRequest(data.returnRequest);
+        setIsReturnModalOpen(false);
+      } else {
+        setReturnError(data.error || 'Failed to submit return request');
+      }
+    } catch {
+      setReturnError('An error occurred. Please try again.');
+    } finally {
+      setSubmittingReturn(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!loading && order && typeof window !== 'undefined') {
+      const searchParams = new URLSearchParams(window.location.search);
+      if (searchParams.get('print') === 'true') {
+        const handleAfterPrint = () => {
+          if (window.parent) {
+            window.parent.postMessage({ type: 'INVOICE_PRINT_DONE' }, '*');
+          }
+        };
+        window.addEventListener('afterprint', handleAfterPrint);
+
+        const timer = setTimeout(() => {
+          window.print();
+        }, 1000);
+
+        return () => {
+          clearTimeout(timer);
+          window.removeEventListener('afterprint', handleAfterPrint);
+        };
+      }
+    }
+  }, [loading, order]);
 
   if (loading) return <div className="text-center py-20">Loading order status...</div>;
   if (!order) return <div className="text-center py-20">Order not found.</div>;
@@ -134,13 +241,209 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
         <OrderReviewSection items={order.items} />
       )}
 
+      {/* Returns & Refunds Section */}
+      {order.status.toLowerCase() === 'delivered' && (
+        <div className="bg-card border border-border/50 rounded-3xl p-8 mb-10 shadow-premium animate-fade-in">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h2 className="text-xl font-serif font-bold text-gray-900 mb-1">Returns & Refunds</h2>
+              <p className="text-sm text-gray-500">You can request a return or refund for this order within 7 days of delivery.</p>
+            </div>
+            {!returnRequest ? (
+              <button
+                onClick={() => setIsReturnModalOpen(true)}
+                className="px-6 py-2.5 bg-[#1E1B4B] text-white rounded-full text-xs font-semibold hover:bg-primary transition-smooth shrink-0 shadow-sm btn-lift"
+              >
+                Request Return / Refund
+              </button>
+            ) : (
+              <span className={`px-4 py-1.5 rounded-full text-xs font-bold capitalize ${
+                returnRequest.status === 'approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                returnRequest.status === 'rejected' ? 'bg-red-50 text-red-700 border border-red-200' :
+                'bg-amber-50 text-amber-700 border border-amber-200'
+              }`}>
+                Return Request: {returnRequest.status}
+              </span>
+            )}
+          </div>
+
+          {returnRequest && (
+            <div className="mt-6 border-t border-border pt-6 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                <div>
+                  <h4 className="font-bold text-gray-700 text-xs uppercase mb-1">Return Details</h4>
+                  <p className="text-gray-900 font-medium">Reason: <span className="text-gray-800 font-normal">{returnRequest.reason}</span></p>
+                  {returnRequest.explanation && (
+                    <p className="text-gray-900 font-medium mt-1">Explanation: <span className="text-gray-800 font-normal">{returnRequest.explanation}</span></p>
+                  )}
+                  <p className="text-gray-500 text-xs mt-2">Requested on: {new Date(returnRequest.createdAt).toLocaleDateString()}</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-gray-700 text-xs uppercase mb-1 font-semibold">Status Update</h4>
+                  {returnRequest.status === 'pending' && (
+                    <p className="text-gray-600">Your request is currently under review by our operations team.</p>
+                  )}
+                  {returnRequest.status === 'approved' && (
+                    <div className="space-y-3">
+                      <p className="text-emerald-700 font-bold">Approved refund: Rs. {Number(returnRequest.refundAmount).toLocaleString()}</p>
+                      {returnRequest.adminComment && (
+                        <p className="text-gray-800 text-xs bg-gray-50 p-2.5 rounded-xl border border-gray-100">{returnRequest.adminComment}</p>
+                      )}
+                      <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-xs text-emerald-800 flex items-start gap-2.5">
+                        <svg className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.761.46 3.473 1.332 4.978L2 22l5.233-1.372c1.447.789 3.076 1.205 4.773 1.205h.005c5.505 0 9.988-4.482 9.988-9.988 0-2.67-1.039-5.18-2.925-7.067C17.189 3.039 14.682 2 12.012 2zm5.727 14.18c-.246.69-1.2 1.27-1.654 1.34-.413.06-.953.08-1.547-.11-.366-.12-.83-.29-1.393-.53-2.39-1.01-3.92-3.44-4.04-3.6-.12-.16-.97-1.29-.97-2.47 0-1.18.62-1.76.84-2.01.23-.25.5-.31.66-.31h.47c.15 0 .36.01.52.39.17.39.59 1.43.64 1.54.05.11.08.24 0 .4-.08.16-.12.26-.24.4-.12.14-.26.31-.37.42-.12.12-.25.26-.11.51.14.25.64 1.05 1.38 1.71.95.84 1.74 1.11 1.99 1.23.25.12.39.1.53-.06.14-.16.62-.72.78-.97.16-.25.32-.21.54-.13.22.08 1.41.67 1.65.79.24.12.39.18.45.28.06.1.06.57-.18 1.26z"/>
+                        </svg>
+                        <div>
+                          <span className="font-bold block mb-0.5 text-emerald-950">Important Logistics Note:</span>
+                          We will contact you on WhatsApp shortly to coordinate the item pickup and complete your refund process. Please follow the instructions provided there.
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {returnRequest.status === 'rejected' && (
+                    <div>
+                      <p className="text-red-700 font-semibold font-bold">This return request has been rejected.</p>
+                      {returnRequest.adminComment && (
+                        <p className="text-gray-800 text-xs mt-2 bg-gray-50 p-2.5 rounded-xl border border-gray-100">{returnRequest.adminComment}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Return Request Modal */}
+      {isReturnModalOpen && order && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl border border-border/50 animate-slide-up max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-serif font-bold text-gray-900">Request Return & Refund</h3>
+              <button onClick={() => setIsReturnModalOpen(false)} className="p-1 hover:bg-gray-100 rounded-full transition-smooth">
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitReturn} className="space-y-6">
+              {returnError && (
+                <div className="p-3.5 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs">
+                  {returnError}
+                </div>
+              )}
+
+              {/* Items Selection */}
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-3">Select Items to Return</label>
+                <div className="space-y-3.5">
+                  {order.items.map((item) => (
+                    <div key={item.productId} className="flex items-center justify-between gap-4 p-3 bg-gray-50 rounded-xl border border-gray-100">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={!!returnSelected[item.productId]}
+                          onChange={(e) => setReturnSelected({
+                            ...returnSelected,
+                            [item.productId]: e.target.checked
+                          })}
+                          className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                        />
+                        <div>
+                          <span className="font-semibold text-sm text-gray-900 block">{item.name}</span>
+                          <span className="text-xs text-gray-500">Rs. {item.price.toLocaleString()}</span>
+                        </div>
+                      </div>
+                      
+                      {returnSelected[item.productId] && (
+                        <div className="flex items-center gap-2">
+                          <label className="text-[10px] text-gray-400 uppercase font-bold">Qty:</label>
+                          <select
+                            value={returnQuantities[item.productId] || 1}
+                            onChange={(e) => setReturnQuantities({
+                              ...returnQuantities,
+                              [item.productId]: parseInt(e.target.value)
+                            })}
+                            className="bg-white border border-border px-2 py-1 rounded-lg text-xs"
+                          >
+                            {Array.from({ length: item.quantity }, (_, idx) => idx + 1).map((qty) => (
+                              <option key={qty} value={qty}>{qty}</option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Reason */}
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Reason for Return</label>
+                <select
+                  value={returnReason}
+                  onChange={(e) => setReturnReason(e.target.value)}
+                  className="w-full bg-card border border-border p-3 rounded-xl text-sm focus:outline-none focus:border-primary"
+                >
+                  <option value="Defective/Damaged">Defective/Damaged Item</option>
+                  <option value="Incorrect Product">Incorrect Product Received</option>
+                  <option value="Quality Issues">Quality Not as Expected</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              {/* Explanation */}
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-2">Detailed Explanation (Optional)</label>
+                <textarea
+                  rows={3}
+                  value={returnExplanation}
+                  onChange={(e) => setReturnExplanation(e.target.value)}
+                  placeholder="Provide details about why you want to return these items..."
+                  className="w-full bg-card border border-border p-3 rounded-xl text-sm focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              {/* Submit */}
+              <div className="flex gap-3 justify-end pt-4 border-t border-border">
+                <button
+                  type="button"
+                  onClick={() => setIsReturnModalOpen(false)}
+                  className="px-5 py-2.5 border border-border rounded-full text-xs font-semibold text-gray-700 hover:bg-gray-55 transition-smooth"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingReturn}
+                  className="px-6 py-2.5 bg-gray-900 text-white rounded-full text-xs font-semibold hover:bg-primary transition-smooth disabled:opacity-50"
+                >
+                  {submittingReturn ? 'Submitting...' : 'Submit Request'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delivered Order - Leave a Review Section */}
+      {order.status.toLowerCase() === 'delivered' && (
+        <OrderReviewSection items={order.items} />
+      )}
+
       {/* Invoice Details */}
-      <div className="bg-card border border-border/50 rounded-3xl p-8 shadow-premium">
+      <div id="invoice-print-area" className="bg-card border border-border/50 rounded-3xl p-8 shadow-premium">
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-border">
           <h2 className="text-2xl font-serif font-bold text-gray-900">Order Details & Receipt</h2>
-          <button onClick={() => window.print()} className="px-4 py-2 border border-border bg-white text-gray-700 rounded-xl hover:bg-gray-55 text-xs font-semibold flex items-center gap-1">
-            <Download className="w-4 h-4" /> Print Invoice
-          </button>
+          {isAdmin && (
+            <button
+              id="print-invoice-btn"
+              onClick={() => window.print()}
+              className="px-4 py-2 border border-border bg-white text-gray-700 rounded-xl hover:bg-gray-55 text-xs font-semibold flex items-center gap-1"
+            >
+              <Download className="w-4 h-4" /> Print Invoice
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm mb-8">
@@ -197,6 +500,34 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
           Return to Shop <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
+
+      {/* Print CSS Rules */}
+      <style>{`
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          #invoice-print-area, #invoice-print-area * {
+            visibility: visible;
+          }
+          #invoice-print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            color-adjust: exact !important;
+            -webkit-print-color-adjust: exact !important;
+          }
+          #print-invoice-btn {
+            display: none !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

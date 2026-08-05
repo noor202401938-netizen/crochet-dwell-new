@@ -12,6 +12,8 @@ export async function GET() {
       categorySalesRaw,
       dailySalesRaw,
       topProductsRaw,
+      pendingOrders,
+      completedOrders,
     ] = await Promise.all([
       // Order KPIs in a single aggregation
       prisma.order.aggregate({
@@ -69,6 +71,12 @@ export async function GET() {
         ORDER BY total_sold DESC
         LIMIT 5
       `,
+
+      // Pending count
+      prisma.order.count({ where: { status: 'pending' } }),
+
+      // Completed count
+      prisma.order.count({ where: { status: 'delivered' } }),
     ]);
 
     const totalRevenue = Number(orderStats._sum.totalAmount) || 0;
@@ -77,12 +85,6 @@ export async function GET() {
       ordersCount > 0
         ? parseFloat((totalRevenue / ordersCount).toFixed(2))
         : 0;
-
-    // Pending / completed counts
-    const [pendingOrders, completedOrders] = await Promise.all([
-      prisma.order.count({ where: { status: 'pending' } }),
-      prisma.order.count({ where: { status: 'delivered' } }),
-    ]);
 
     // ── Fill in missing days for chart ────────────────────
     const dayLabels: string[] = [];

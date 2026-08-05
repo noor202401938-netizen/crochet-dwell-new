@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { BarChart3, Package, ShoppingCart, MessageSquare, Star, ArrowLeft, LogOut } from 'lucide-react';
+import { BarChart3, Package, ShoppingCart, MessageSquare, Star, ArrowLeft, LogOut, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface UserSession {
@@ -17,7 +17,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<UserSession | null>(null);
-  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -29,11 +28,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         } else {
           setUser(data.user);
         }
-        setChecking(false);
       })
       .catch(() => {
         router.push('/login?callbackUrl=/admin');
-        setChecking(false);
       });
   }, [router]);
 
@@ -43,29 +40,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.refresh();
   };
 
-  if (checking) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="w-8 h-8 border-2 border-gray-300 border-t-gray-900 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm text-gray-500">Verifying admin access...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) return null;
-
   const links = [
     { name: 'Dashboard', href: '/admin', icon: BarChart3 },
     { name: 'Products', href: '/admin/products', icon: Package },
     { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
+    { name: 'Returns', href: '/admin/returns', icon: RotateCcw },
     { name: 'Inquiries', href: '/admin/inquiries', icon: MessageSquare },
     { name: 'Reviews', href: '/admin/reviews', icon: Star },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-gray-50 text-gray-800">
+    <div className="admin-layout-container min-h-screen flex flex-col md:flex-row bg-gray-50 text-gray-800">
       {/* Admin Sidebar */}
       <aside className="w-full md:w-64 bg-gray-900 text-white shrink-0 flex flex-col p-6">
         <div className="mb-10">
@@ -79,7 +64,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             />
             <div>
               <span className="text-xl font-serif font-bold text-primary tracking-wide block">Admin Panel</span>
-              <p className="text-xs text-gray-400 mt-0.5 truncate">{user.fullName}</p>
+              <p className="text-xs text-gray-400 mt-0.5 truncate">{user ? user.fullName : 'Admin'}</p>
             </div>
           </Link>
         </div>

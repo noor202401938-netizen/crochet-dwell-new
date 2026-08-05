@@ -39,8 +39,27 @@ export default function AdminOrders() {
   const [reviewMessage, setReviewMessage] = useState<string | null>(null);
 
   const handleDownloadInvoice = (order: Order) => {
-    // Navigate to Printable Invoice / Receipt
-    window.open(`/orders/${order.id}`, '_blank');
+    // Check if an iframe for this order print already exists, remove it
+    const existingIframe = document.getElementById('invoice-print-iframe');
+    if (existingIframe) {
+      existingIframe.remove();
+    }
+
+    // Create a hidden iframe
+    const iframe = document.createElement('iframe');
+    iframe.id = 'invoice-print-iframe';
+    iframe.style.position = 'fixed';
+    iframe.style.left = '0';
+    iframe.style.top = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.opacity = '0';
+    iframe.style.border = '0';
+    
+    // Set source to the order page with print=true query param
+    iframe.src = `/orders/${order.id}?print=true`;
+    
+    document.body.appendChild(iframe);
   };
 
   const handleRequestReview = async (orderId: string) => {
@@ -67,6 +86,20 @@ export default function AdminOrders() {
 
   useEffect(() => {
     fetchOrders();
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'INVOICE_PRINT_DONE') {
+        const iframe = document.getElementById('invoice-print-iframe');
+        if (iframe) {
+          iframe.remove();
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
   }, []);
 
   const fetchOrders = () => {

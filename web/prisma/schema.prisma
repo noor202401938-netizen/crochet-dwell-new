@@ -161,11 +161,13 @@ model Order {
   items            OrderItem[]
   deliveryTracking DeliveryTracking?
   reviews          Review[]
+  returnRequest    ReturnRequest?
 
   @@index([status])
   @@index([userId])
   @@index([createdAt])
   @@index([customerEmail])
+  @@index([paymentStatus])
   @@map("orders")
 }
 
@@ -184,6 +186,7 @@ model OrderItem {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([productId])
+  @@index([orderId])
   @@map("order_items")
 }
 
@@ -269,4 +272,20 @@ model AdminActivityLog {
 
   @@index([adminId])
   @@map("admin_activity_log")
+}
+
+model ReturnRequest {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId       String    @unique @map("order_id") @db.Uuid
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  reason        String
+  explanation   String?
+  status        String    @default("pending") // pending, approved, rejected
+  refundAmount  Decimal   @default(0) @map("refund_amount") @db.Decimal(10, 2)
+  adminComment  String?   @map("admin_comment")
+  items         Json      // Array of returned items: { productId, productName, quantity, unitPrice }
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("return_requests")
 }
