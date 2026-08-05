@@ -40,6 +40,10 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
+      if (window.innerWidth < 768) {
+        setIsScrolled(false);
+        return;
+      }
       if (window.scrollY > 20) {
         setIsScrolled(true);
       } else {
@@ -54,7 +58,7 @@ export default function Navbar() {
     <>
       {/* Top Announcement Bar */}
       <div
-        className={`w-full bg-[#1E1B4B] text-white py-2 text-center text-xs font-semibold tracking-wider flex items-center justify-center gap-1.5 select-none fixed top-0 left-0 right-0 z-50 transition-transform duration-500 ease-in-out ${
+        className={`w-full bg-[#1E1B4B] text-white py-2 text-center text-xs font-semibold tracking-wider flex items-center justify-center gap-1.5 select-none absolute md:fixed top-0 left-0 right-0 z-50 transition-transform duration-500 ease-in-out ${
           isScrolled ? "-translate-y-full" : "translate-y-0"
         }`}
       >
@@ -62,7 +66,7 @@ export default function Navbar() {
       </div>
 
       <nav
-        className={`fixed left-0 right-0 w-full z-40 flex justify-center transition-all duration-500 ease-in-out ${
+        className={`absolute md:fixed left-0 right-0 w-full z-40 flex justify-center transition-all duration-500 ease-in-out ${
           isScrolled ? "top-0 py-3" : "top-9 py-0"
         }`}
       >
