@@ -116,19 +116,19 @@ export default function Home() {
           </ScrollReveal>
 
           <ScrollReveal animation="fade-up" delay={250} className="order-1 flex flex-col items-center text-center lg:order-2">
-            <span className="mb-4 text-[10px] font-bold uppercase tracking-[0.32em] text-accent sm:text-xs">
+            <span className="mb-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent sm:text-xs">
               Handmade. Heartmade.
             </span>
-            <h1 className="max-w-[680px] text-[2.75rem] font-black uppercase leading-[0.94] tracking-normal text-foreground sm:text-6xl xl:text-[4.9rem]">
-              Crochet & Jewelry
-              <span className="block text-accent">Made with Love</span>
+            <h1 className="max-w-[680px] text-4xl sm:text-5xl md:text-7xl font-serif font-light text-foreground leading-[1.1] tracking-tight mb-6">
+              Crochet & Jewelry <br />
+              Made with <span className="font-script text-accent font-normal normal-case text-6xl md:text-8xl inline-block align-middle ml-1">Love</span> <span className="text-accent font-light text-4xl md:text-6xl inline-block align-middle select-none">♡</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-[560px] text-sm font-light leading-7 text-gray-700 sm:text-base">
-              Unique handmade crochet pieces and timeless jewelry, crafted to add beauty to your everyday. Every creation tells a story of patience, passion, and the art of slow living.
+            <p className="mx-auto mt-6 max-w-[560px] text-base md:text-lg text-gray-800 font-light leading-relaxed">
+              Unique handmade crochet pieces and timeless jewelry, crafted to add beauty to your everyday. Every creation tells a story of patience, passion, and traditional slow fashion.
             </p>
             <Link
               href="/shop"
-              className="btn-lift mt-8 flex items-center justify-center gap-3 rounded-none bg-accent px-9 py-4 text-sm font-bold tracking-wide text-white shadow-[0_18px_40px_rgba(139,126,200,0.28)] transition-smooth hover:bg-accent/90"
+              className="btn-lift mt-8 flex items-center justify-center gap-3 rounded-full bg-accent px-8 py-4 text-sm font-semibold tracking-wide text-white shadow-[0_18px_40px_rgba(139,126,200,0.28)] transition-smooth hover:bg-accent/90"
             >
               Explore Our Collection <ArrowRight className="h-4 w-4" />
             </Link>
