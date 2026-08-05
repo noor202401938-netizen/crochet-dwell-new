@@ -69,7 +69,7 @@ export default function Navbar() {
         <div
           className={`w-full transition-all duration-500 ease-in-out ${
             isScrolled
-              ? "max-w-5xl rounded-full bg-card/75 backdrop-blur-md border border-border/60 shadow-premium px-6 h-14 mx-4"
+              ? "max-w-5xl rounded-full bg-[#1E1B4B]/95 text-white backdrop-blur-md border border-white/20 shadow-2xl px-6 h-14 mx-4"
               : "max-w-7xl rounded-none bg-transparent border-b border-transparent px-4 sm:px-6 lg:px-8 h-20 mx-0"
           }`}
         >
@@ -81,44 +81,62 @@ export default function Navbar() {
                   alt="Crochet Dwell Logo"
                   width={42}
                   height={42}
-                  className="w-10 h-10 object-cover rounded-full border-2 border-primary/20 shadow-sm"
+                  className={`w-10 h-10 object-cover rounded-full border-2 shadow-sm ${
+                    isScrolled ? 'border-accent/40' : 'border-primary/20'
+                  }`}
                 />
-                <span className="font-serif text-lg font-bold tracking-widest text-foreground uppercase">Crochet Dwell</span>
+                <span className={`font-serif text-lg font-bold tracking-widest uppercase transition-colors ${
+                  isScrolled ? 'text-white' : 'text-foreground'
+                }`}>Crochet Dwell</span>
               </Link>
             </div>
 
             <div className="hidden md:flex space-x-8 items-center">
-              <Link href="/" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/" className={`link-underline transition-smooth font-medium text-sm tracking-wide ${
+                isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
+              }`}>
                 Home
               </Link>
-              <Link href="/shop" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/shop" className={`link-underline transition-smooth font-medium text-sm tracking-wide ${
+                isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
+              }`}>
                 Shop
               </Link>
-              <Link href="/blog" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/blog" className={`link-underline transition-smooth font-medium text-sm tracking-wide ${
+                isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
+              }`}>
                 Blog
               </Link>
-              <Link href="/about" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/about" className={`link-underline transition-smooth font-medium text-sm tracking-wide ${
+                isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
+              }`}>
                 About Us
               </Link>
-              <Link href="/contact" className="link-underline text-foreground/80 hover:text-primary transition-smooth font-medium text-sm tracking-wide">
+              <Link href="/contact" className={`link-underline transition-smooth font-medium text-sm tracking-wide ${
+                isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
+              }`}>
                 Contact
               </Link>
             </div>
 
             <div className="flex items-center space-x-4">
-              <Link href="/wishlist" className="relative text-foreground/80 hover:text-primary transition-smooth">
+              <Link href="/wishlist" className={`relative transition-smooth ${
+                isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
+              }`}>
                 <Heart className="w-5 h-5" />
                 {wishlistItems.length > 0 && (
-                  <span className="animate-badge-pop absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  <span className="animate-badge-pop absolute -top-1.5 -right-1.5 bg-accent text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                     {wishlistItems.length}
                   </span>
                 )}
               </Link>
 
-              <Link href="/cart" className="relative text-foreground/80 hover:text-primary transition-smooth">
+              <Link href="/cart" className={`relative transition-smooth ${
+                isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
+              }`}>
                 <ShoppingBag className="w-5 h-5" />
                 {cartCount > 0 && (
-                  <span className="animate-badge-pop absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  <span className="animate-badge-pop absolute -top-1.5 -right-1.5 bg-accent text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
@@ -127,32 +145,40 @@ export default function Navbar() {
               {user ? (
                 <div className="flex items-center gap-3">
                   {user.isAdmin && (
-                    <Link href="/admin" className="text-xs font-semibold bg-accent/15 text-primary border border-accent/25 px-2.5 py-1 rounded-full transition-smooth hover:bg-accent hover:text-white">
+                    <Link href="/admin" className={`text-xs font-semibold px-2.5 py-1 rounded-full transition-smooth ${
+                      isScrolled 
+                        ? 'bg-white/20 text-white hover:bg-white hover:text-[#1E1B4B]'
+                        : 'bg-accent/15 text-primary border border-accent/25 hover:bg-accent hover:text-white'
+                    }`}>
                       Admin
                     </Link>
                   )}
-                  <Link href="/profile" className="text-foreground/80 hover:text-primary transition-smooth flex items-center gap-1 text-xs font-semibold" title="My Profile">
+                  <Link href="/profile" className={`transition-smooth flex items-center gap-1 text-xs font-semibold ${
+                    isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
+                  }`} title="My Profile">
                     <User className="w-4 h-4" /> {user.fullName.split(' ')[0]}
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="text-xs font-semibold text-gray-500 hover:text-red-500 transition-smooth border-none bg-transparent cursor-pointer"
+                    className={`text-xs font-semibold transition-smooth border-none bg-transparent cursor-pointer ${
+                      isScrolled ? 'text-white/60 hover:text-red-400' : 'text-gray-500 hover:text-red-500'
+                    }`}
                   >
                     Logout
                   </button>
                 </div>
               ) : (
-                <Link href="/login" className="text-foreground/80 hover:text-primary transition-smooth" title="Login">
-                  <User className="w-5 h-5" />
+                <Link
+                  href="/login"
+                  className={`btn-lift px-5 py-2 rounded-full font-medium text-xs transition-smooth tracking-wider uppercase ${
+                    isScrolled
+                      ? 'bg-white text-[#1E1B4B] hover:bg-white/90 shadow-md'
+                      : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  }`}
+                >
+                  Sign In
                 </Link>
               )}
-
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden text-foreground/80 hover:text-primary"
-              >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
             </div>
           </div>
         </div>

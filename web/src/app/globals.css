@@ -77,6 +77,32 @@ body {
   box-shadow: 0 12px 35px -10px rgba(14, 33, 71, 0.09);
 }
 
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes badge-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 15s linear infinite;
+}
+
+.animate-badge-spin {
+  animation: badge-spin 18s linear infinite;
+}
+
 .dark-section {
   background-color: #1E1B4B;
   color: #FAFAFA;
@@ -293,6 +319,7 @@ body {
   .animate-float,
   .animate-slide-up,
   .animate-badge-pop,
+  .animate-badge-spin,
   .animate-heartbeat,
   .animate-shake,
   .animate-spin-slow {

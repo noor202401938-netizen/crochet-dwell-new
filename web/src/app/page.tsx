@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
-import { Sparkles, ShoppingBag, Heart, Star, CheckCircle, Package, ArrowRight, Truck } from 'lucide-react';
+import { Sparkles, ShoppingBag, Heart, Star, ArrowRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import ScrollReveal from '@/components/ScrollReveal';
 import JsonLd from '@/components/JsonLd';
@@ -101,72 +101,65 @@ export default function Home() {
       )}
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-background pt-24 pb-16 md:py-28 border-b border-border/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center min-h-[75vh]">
-          {/* Left Editorial Copy */}
-          <ScrollReveal animation="fade-up" delay={150} className="lg:col-span-6 w-full">
-            <div className="flex flex-col items-start text-left max-w-xl">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-accent font-semibold mb-4">
-                Handmade. Heartmade.
-              </span>
-              <h1 className="text-5xl md:text-7xl font-serif font-light text-foreground leading-[1.1] tracking-tight mb-6">
-                Crochet & Jewelry <br />
-                Made with <span className="font-script text-accent font-normal normal-case text-6xl md:text-8xl inline-block align-middle ml-1">Love</span> <span className="text-accent font-light text-4xl md:text-6xl inline-block align-middle select-none">♡</span>
-              </h1>
-              <p className="text-base md:text-lg text-gray-800 mb-8 font-light leading-relaxed">
-                Unique handmade crochet pieces and timeless jewelry, crafted to add beauty to your everyday. Every creation tells a story of patience, passion, and traditional slow fashion.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-                <Link 
-                  href="/shop?category=Bags" 
-                  className="btn-lift px-8 py-4 bg-primary text-primary-foreground hover:bg-primary/95 rounded-full font-semibold tracking-wide text-sm transition-smooth shadow-premium flex items-center justify-center gap-2 group"
-                >
-                  Shop Crochet <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link 
-                  href="/shop?category=Jewelry" 
-                  className="btn-lift px-8 py-4 bg-accent text-white hover:bg-accent/90 rounded-full font-semibold tracking-wide text-sm transition-smooth flex items-center justify-center"
-                >
-                  Shop Jewelry
-                </Link>
-              </div>
+      <section className="relative overflow-hidden border-b border-border/30 bg-[#FAF7F2] pt-28 md:pt-36">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_24%,rgba(139,126,200,0.16),transparent_31%),radial-gradient(circle_at_86%_28%,rgba(208,209,230,0.22),transparent_34%)]" />
 
-              {/* Trust Indicators Row */}
-              <div className="mt-12 pt-8 border-t border-border/20 grid grid-cols-3 gap-6 w-full">
-                <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3">
-                  <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/20">
-                    <Heart className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-[11px] uppercase tracking-wider font-bold text-foreground mt-0.5">Handmade</h4>
-                    <p className="text-[10px] text-gray-700 font-light mt-0.5">with Care</p>
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3">
-                  <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/20">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-[11px] uppercase tracking-wider font-bold text-foreground mt-0.5">Premium</h4>
-                    <p className="text-[10px] text-gray-700 font-light mt-0.5">Quality</p>
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3">
-                  <div className="w-10 h-10 rounded-full bg-accent/10 text-accent flex items-center justify-center shrink-0 border border-accent/20">
-                    <Truck className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-[11px] uppercase tracking-wider font-bold text-foreground mt-0.5">Worldwide</h4>
-                    <p className="text-[10px] text-gray-700 font-light mt-0.5">Shipping</p>
-                  </div>
+        <div className="relative z-10 mx-auto grid min-h-[620px] max-w-7xl grid-cols-1 items-center gap-8 px-4 pb-16 sm:px-6 lg:grid-cols-[280px_1fr_300px] lg:gap-8 lg:px-8">
+          <ScrollReveal animation="fade-up" delay={150} className="order-2 mx-auto w-full max-w-[310px] lg:order-1 lg:mt-24">
+            <img
+              src="/images/hero_crochet_collection.png"
+              alt="Lavender crochet handbag with handmade jewelry"
+              className="aspect-square w-full rounded-full object-cover shadow-[0_24px_60px_rgba(30,27,75,0.18)]"
+              loading="eager"
+              decoding="async"
+            />
+          </ScrollReveal>
+
+          <ScrollReveal animation="fade-up" delay={250} className="order-1 flex flex-col items-center text-center lg:order-2">
+            <span className="mb-4 text-[10px] font-bold uppercase tracking-[0.32em] text-accent sm:text-xs">
+              Handmade. Heartmade.
+            </span>
+            <h1 className="max-w-[680px] text-[2.75rem] font-black uppercase leading-[0.94] tracking-normal text-foreground sm:text-6xl xl:text-[4.9rem]">
+              Crochet & Jewelry
+              <span className="block text-accent">Made with Love</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-[560px] text-sm font-light leading-7 text-gray-700 sm:text-base">
+              Unique handmade crochet pieces and timeless jewelry, crafted to add beauty to your everyday. Every creation tells a story of patience, passion, and the art of slow living.
+            </p>
+            <Link
+              href="/shop"
+              className="btn-lift mt-8 flex items-center justify-center gap-3 rounded-none bg-accent px-9 py-4 text-sm font-bold tracking-wide text-white shadow-[0_18px_40px_rgba(139,126,200,0.28)] transition-smooth hover:bg-accent/90"
+            >
+              Explore Our Collection <ArrowRight className="h-4 w-4" />
+            </Link>
+          </ScrollReveal>
+
+          <ScrollReveal animation="fade-up" delay={350} className="order-3 relative mx-auto w-full max-w-[330px] lg:self-start">
+            <img
+              src="/images/hero_crochet_3.png"
+              alt="Handmade crochet floral jewelry laid on linen"
+              className="aspect-[4/5] w-full object-cover shadow-[0_24px_60px_rgba(30,27,75,0.18)]"
+              loading="eager"
+              decoding="async"
+            />
+
+            <div className="absolute -bottom-10 left-1/2 z-20 flex -translate-x-1/2 rounded-full bg-white/95 p-1.5 shadow-[0_20px_44px_rgba(30,27,75,0.18)] lg:-left-12 lg:left-auto lg:translate-x-0">
+              <div className="relative flex h-28 w-28 shrink-0 items-center justify-center sm:h-32 sm:w-32">
+                <svg viewBox="0 0 100 100" className="h-full w-full animate-badge-spin">
+                  <defs>
+                    <path id="heroCirclePath" d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0" fill="none" />
+                  </defs>
+                  <text className="fill-foreground text-[7.5px] font-bold uppercase tracking-[0.16em]">
+                    <textPath href="#heroCirclePath" startOffset="0%">
+                      handmade with love - for you -
+                    </textPath>
+                  </text>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Heart className="h-7 w-7 fill-accent text-accent" />
                 </div>
               </div>
             </div>
-          </ScrollReveal>
-
-          {/* Right Showcase Multi-Image Carousel / Collage */}
-          <ScrollReveal animation="fade-in" duration={900} delay={300} className="lg:col-span-6 w-full">
-            <HeroImageSlider />
           </ScrollReveal>
         </div>
       </section>
@@ -584,92 +577,5 @@ export default function Home() {
         </ScrollReveal>
       </section>
     </main>
-  );
-}
-
-function HeroImageSlider() {
-  const [activeImage, setActiveImage] = useState(0);
-
-  const heroItems = [
-    {
-      url: '/images/hero_crochet_collection.png',
-      alt: 'Handcrafted Crochet Collection',
-      title: 'Artisan Masterpieces',
-      tag: 'Handmade Luxury',
-      link: '/shop',
-    },
-    {
-      url: '/images/hero_crochet_2.png',
-      alt: 'Crochet Handbag & Purses',
-      title: 'Handbag & Purses',
-      tag: 'New Season',
-      link: '/shop?category=Bags',
-    },
-    {
-      url: '/images/hero_crochet_3.png',
-      alt: 'Artisan Beaded Jewelry',
-      title: 'Beaded Jewelry',
-      tag: 'Crafted with Love',
-      link: '/shop?category=Necklaces',
-    },
-  ];
-
-  const mainItem = heroItems[activeImage];
-  const sideItems = heroItems.map((item, idx) => ({ ...item, idx })).filter((_, idx) => idx !== activeImage);
-
-  return (
-    <div className="w-full">
-      {/* Bento Grid Container */}
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-        {/* Main Large Featured Card */}
-        <div className="sm:col-span-7 relative group rounded-3xl overflow-hidden shadow-premium border border-border/40 bg-card aspect-[4/5] sm:aspect-auto sm:h-[460px]">
-          <img
-            src={mainItem.url}
-            alt={mainItem.alt}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-          <div className="absolute bottom-5 left-5 right-5 bg-card/85 backdrop-blur-md border border-border/60 p-4 rounded-2xl shadow-lg flex justify-between items-center">
-            <div>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-accent block">✦ {mainItem.tag}</span>
-              <span className="text-sm font-serif font-bold text-foreground block">{mainItem.title}</span>
-            </div>
-            <Link
-              href={mainItem.link}
-              className="text-xs font-semibold text-primary bg-primary/10 hover:bg-primary hover:text-white px-3 py-1.5 rounded-full transition-smooth shrink-0"
-            >
-              Explore
-            </Link>
-          </div>
-        </div>
-
-        {/* 2 Stacked Side Cards */}
-        <div className="sm:col-span-5 flex flex-col gap-4">
-          {sideItems.map((item) => (
-            <div
-              key={item.url}
-              onClick={() => setActiveImage(item.idx)}
-              className="relative group rounded-3xl overflow-hidden border border-border/40 bg-card h-[222px] cursor-pointer card-hover"
-            >
-              <img
-                src={item.url}
-                alt={item.alt}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
-              <div className="absolute bottom-3 left-3 right-3 bg-card/90 backdrop-blur-sm border border-border/50 px-3 py-2 rounded-xl flex justify-between items-center">
-                <span className="text-xs font-serif font-bold text-foreground truncate">{item.title}</span>
-                <span className="text-[10px] font-bold text-accent uppercase tracking-wider">View</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }
