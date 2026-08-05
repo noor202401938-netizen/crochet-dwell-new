@@ -99,13 +99,26 @@ export default function Home() {
           <span className="text-sm font-semibold tracking-wide">{notification}</span>
         </div>
       )}
-
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-border/30 bg-[#FAF7F2] pt-28 md:pt-36">
+        {/* Soft Background Gradients */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_24%,rgba(139,126,200,0.16),transparent_31%),radial-gradient(circle_at_86%_28%,rgba(208,209,230,0.22),transparent_34%)]" />
 
-        <div className="relative z-10 mx-auto grid min-h-[620px] max-w-7xl grid-cols-1 items-center gap-8 px-4 pb-16 sm:px-6 lg:grid-cols-[280px_1fr_300px] lg:gap-8 lg:px-8">
-          <ScrollReveal animation="fade-up" delay={150} className="order-2 mx-auto w-full max-w-[310px] lg:order-1 lg:mt-24">
+        {/* User's Yarn Image on the Right side spanning full height and merging towards center */}
+        <div className="absolute right-0 top-0 bottom-0 w-full lg:w-[48%] pointer-events-none z-0">
+          <img
+            src="/images/hero_yarn_user.jpg"
+            alt="Artisan crochet colorful yarn balls and rose gold scissors background"
+            className="w-full h-full object-cover opacity-35 filter blur-[1.5px] select-none"
+            style={{
+              maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+              WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)'
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto grid min-h-[620px] max-w-7xl grid-cols-1 items-center gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-[320px_1fr] lg:gap-16 lg:px-8">
+          <ScrollReveal animation="fade-up" delay={150} className="order-2 mx-auto w-full max-w-[320px] lg:order-1 relative lg:mt-12">
             <img
               src="/images/hero_crochet_collection.png"
               alt="Lavender crochet handbag with handmade jewelry"
@@ -113,38 +126,9 @@ export default function Home() {
               loading="eager"
               decoding="async"
             />
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={250} className="order-1 flex flex-col items-center text-center lg:order-2">
-            <span className="mb-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent sm:text-xs">
-              Handmade. Heartmade.
-            </span>
-            <h1 className="max-w-[680px] text-4xl sm:text-5xl md:text-7xl font-serif font-light text-foreground leading-[1.1] tracking-tight mb-6">
-              Crochet & Jewelry <br />
-              Made with <span className="font-script text-accent font-normal normal-case text-6xl md:text-8xl inline-block align-middle ml-1">Love</span> <span className="text-accent font-light text-4xl md:text-6xl inline-block align-middle select-none">♡</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-[560px] text-base md:text-lg text-gray-800 font-light leading-relaxed">
-              Unique handmade crochet pieces and timeless jewelry, crafted to add beauty to your everyday. Every creation tells a story of patience, passion, and traditional slow fashion.
-            </p>
-            <Link
-              href="/shop"
-              className="btn-lift mt-8 flex items-center justify-center gap-3 rounded-full bg-primary px-8 py-4 text-sm font-semibold tracking-wide text-white shadow-[0_18px_40px_rgba(30,27,75,0.22)] transition-smooth hover:bg-primary/95"
-            >
-              Explore Our Collection <ArrowRight className="h-4 w-4" />
-            </Link>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={350} className="order-3 relative mx-auto w-full max-w-[330px] lg:self-start">
-            <img
-              src="/images/hero_yarn_user.jpg"
-              alt="Artisan crochet colorful yarn balls and rose gold scissors"
-              className="aspect-[4/5] w-full object-cover shadow-[0_24px_60px_rgba(30,27,75,0.18)] filter blur-[1.5px] opacity-90 transition-all duration-300 hover:blur-none hover:opacity-100"
-              loading="eager"
-              decoding="async"
-            />
-
-            <div className="absolute -bottom-10 left-1/2 z-20 flex -translate-x-1/2 rounded-full bg-white/95 p-1.5 shadow-[0_20px_44px_rgba(30,27,75,0.18)] lg:-left-12 lg:left-auto lg:translate-x-0">
-              <div className="relative flex h-28 w-28 shrink-0 items-center justify-center sm:h-32 sm:w-32">
+            {/* Circular spinning badge overlay */}
+            <div className="absolute -bottom-6 -right-6 z-20 flex rounded-full bg-white/95 p-1.5 shadow-[0_20px_44px_rgba(30,27,75,0.18)]">
+              <div className="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28">
                 <svg viewBox="0 0 100 100" className="h-full w-full animate-badge-spin">
                   <defs>
                     <path id="heroCirclePath" d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0" fill="none" />
@@ -156,10 +140,29 @@ export default function Home() {
                   </text>
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Heart className="h-7 w-7 fill-accent text-accent" />
+                  <Heart className="h-6 w-6 fill-accent text-accent" />
                 </div>
               </div>
             </div>
+          </ScrollReveal>
+
+          <ScrollReveal animation="fade-up" delay={250} className="order-1 flex flex-col items-start text-left lg:order-2">
+            <span className="mb-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent sm:text-xs">
+              Handmade. Heartmade.
+            </span>
+            <h1 className="max-w-[680px] text-4xl sm:text-5xl md:text-7xl font-serif font-light text-foreground leading-[1.1] tracking-tight mb-6">
+              Crochet & Jewelry <br />
+              Made with <span className="font-script text-accent font-normal normal-case text-6xl md:text-8xl inline-block align-middle ml-1">Love</span> <span className="text-accent font-light text-4xl md:text-6xl inline-block align-middle select-none">♡</span>
+            </h1>
+            <p className="mt-6 max-w-[560px] text-base md:text-lg text-gray-800 font-light leading-relaxed">
+              Unique handmade crochet pieces and timeless jewelry, crafted to add beauty to your everyday. Every creation tells a story of patience, passion, and traditional slow fashion.
+            </p>
+            <Link
+              href="/shop"
+              className="btn-lift mt-8 flex items-center justify-center gap-3 rounded-full bg-primary px-8 py-4 text-sm font-semibold tracking-wide text-white shadow-[0_18px_40px_rgba(30,27,75,0.22)] transition-smooth hover:bg-primary/95"
+            >
+              Explore Our Collection <ArrowRight className="h-4 w-4" />
+            </Link>
           </ScrollReveal>
         </div>
       </section>
