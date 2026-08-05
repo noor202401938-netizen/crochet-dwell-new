@@ -69,23 +69,23 @@ export default function Navbar() {
         <div
           className={`w-full transition-all duration-500 ease-in-out ${
             isScrolled
-              ? "max-w-4xl rounded-full bg-[#1E1B4B]/95 text-white backdrop-blur-md border border-white/20 shadow-2xl px-8 h-16 mx-4"
+              ? "max-w-4xl rounded-full bg-[#1E1B4B]/95 text-white backdrop-blur-md border border-white/20 shadow-2xl px-4 sm:px-8 h-16 mx-4"
               : "max-w-7xl rounded-none bg-transparent border-b border-transparent px-4 sm:px-6 lg:px-8 h-20 mx-0"
           }`}
         >
           <div className="flex justify-between items-center h-full">
             <div className="flex items-center">
-              <Link href="/" className="flex items-center gap-3 select-none group transition-transform duration-200 hover:scale-[1.03]">
+              <Link href="/" className="flex items-center gap-2 sm:gap-3 select-none group transition-transform duration-200 hover:scale-[1.03]">
                 <Image
                   src="/logo.jpeg"
                   alt="Crochet Dwell Logo"
                   width={42}
                   height={42}
-                  className={`w-10 h-10 object-cover rounded-full border-2 shadow-sm ${
+                  className={`w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-full border-2 shadow-sm ${
                     isScrolled ? 'border-accent/40' : 'border-primary/20'
                   }`}
                 />
-                <span className={`font-serif text-lg font-bold tracking-widest uppercase transition-colors ${
+                <span className={`font-serif text-sm sm:text-base md:text-lg font-bold tracking-wider sm:tracking-widest uppercase transition-colors ${
                   isScrolled ? 'text-white' : 'text-foreground'
                 }`}>Crochet Dwell</span>
               </Link>
@@ -119,7 +119,7 @@ export default function Navbar() {
               </Link>
             </div>
 
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2.5 sm:space-x-4">
               <Link href="/wishlist" className={`relative transition-smooth ${
                 isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
               }`}>
@@ -143,9 +143,9 @@ export default function Navbar() {
               </Link>
 
               {user ? (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 sm:gap-3">
                   {user.isAdmin && (
-                    <Link href="/admin" className={`text-xs font-semibold px-2.5 py-1 rounded-full transition-smooth ${
+                    <Link href="/admin" className={`text-[10px] sm:text-xs font-semibold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full transition-smooth ${
                       isScrolled 
                         ? 'bg-white/20 text-white hover:bg-white hover:text-[#1E1B4B]'
                         : 'bg-accent/15 text-primary border border-accent/25 hover:bg-accent hover:text-white'
@@ -153,14 +153,14 @@ export default function Navbar() {
                       Admin
                     </Link>
                   )}
-                  <Link href="/profile" className={`transition-smooth flex items-center gap-1 text-xs font-semibold ${
+                  <Link href="/profile" className={`transition-smooth flex items-center gap-1 text-[10px] sm:text-xs font-semibold ${
                     isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
                   }`} title="My Profile">
-                    <User className="w-4 h-4" /> {user.fullName.split(' ')[0]}
+                    <User className="w-4 h-4" /> <span className="hidden xs:inline">{user.fullName.split(' ')[0]}</span>
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className={`text-xs font-semibold transition-smooth border-none bg-transparent cursor-pointer ${
+                    className={`text-[10px] sm:text-xs font-semibold transition-smooth border-none bg-transparent cursor-pointer ${
                       isScrolled ? 'text-white/60 hover:text-red-400' : 'text-gray-500 hover:text-red-500'
                     }`}
                   >
@@ -170,7 +170,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   href="/login"
-                  className={`btn-lift px-5 py-2 rounded-full font-medium text-xs transition-smooth tracking-wider uppercase ${
+                  className={`btn-lift px-3 sm:px-5 py-1.5 sm:py-2 rounded-full font-medium text-[10px] sm:text-xs transition-smooth tracking-wider uppercase ${
                     isScrolled
                       ? 'bg-white text-[#1E1B4B] hover:bg-white/90 shadow-md'
                       : 'bg-primary text-primary-foreground hover:bg-primary/90'
