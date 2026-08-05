@@ -128,7 +128,7 @@ export default function Home() {
             </p>
             <Link
               href="/shop"
-              className="btn-lift mt-8 flex items-center justify-center gap-3 rounded-full bg-accent px-8 py-4 text-sm font-semibold tracking-wide text-white shadow-[0_18px_40px_rgba(139,126,200,0.28)] transition-smooth hover:bg-accent/90"
+              className="btn-lift mt-8 flex items-center justify-center gap-3 rounded-full bg-primary px-8 py-4 text-sm font-semibold tracking-wide text-white shadow-[0_18px_40px_rgba(30,27,75,0.22)] transition-smooth hover:bg-primary/95"
             >
               Explore Our Collection <ArrowRight className="h-4 w-4" />
             </Link>

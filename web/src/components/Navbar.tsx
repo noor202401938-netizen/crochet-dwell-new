@@ -69,8 +69,8 @@ export default function Navbar() {
         <div
           className={`w-full transition-all duration-500 ease-in-out ${
             isScrolled
-              ? "max-w-5xl rounded-full bg-[#1E1B4B]/95 text-white backdrop-blur-md border border-white/20 shadow-2xl px-6 h-14 mx-4"
-              : "max-w-7xl rounded-none bg-transparent border-b border-transparent px-4 sm:px-6 lg:px-8 h-20 mx-0"
+              ? "max-w-4xl rounded-full bg-[#1E1B4B]/95 text-white backdrop-blur-md border border-white/20 shadow-2xl px-8 h-16 mx-4"
+              : "max-w-5xl rounded-full bg-white/80 text-foreground backdrop-blur-md border border-border shadow-premium px-8 h-18 mx-4"
           }`}
         >
           <div className="flex justify-between items-center h-full">
@@ -179,6 +179,22 @@ export default function Navbar() {
                   Sign In
                 </Link>
               )}
+              {/* Mobile Menu Toggle Button */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className={`md:hidden p-2 rounded-full transition-smooth cursor-pointer ${
+                  isScrolled 
+                    ? 'text-white hover:bg-white/10' 
+                    : 'text-foreground hover:bg-black/5'
+                }`}
+                aria-label="Toggle Menu"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-5 h-5" />
+                ) : (
+                  <Menu className="w-5 h-5" />
+                )}
+              </button>
             </div>
           </div>
         </div>
