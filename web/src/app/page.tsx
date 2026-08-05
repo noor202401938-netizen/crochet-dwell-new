@@ -388,7 +388,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden rounded-3xl shadow-premium border border-border/30">
             {/* Left Image Column */}
-            <div className="lg:col-span-6 w-full relative min-h-[400px] lg:min-h-[520px]">
+            <ScrollReveal animation="fade-right" className="lg:col-span-6 w-full relative min-h-[400px] lg:min-h-[520px]">
               <img
                 src="/images/about_handcrafted_crochet.png"
                 alt="About Handmade Crochet Process"
@@ -398,9 +398,9 @@ export default function Home() {
                 height={520}
                 className="absolute inset-0 w-full h-full object-cover"
               />
-            </div>
+            </ScrollReveal>
             {/* Right dark navy column */}
-            <div className="lg:col-span-6 bg-[#1E1B4B] text-white p-10 md:p-16 flex flex-col justify-center dark-section w-full">
+            <ScrollReveal animation="fade-left" className="lg:col-span-6 bg-[#1E1B4B] text-white p-10 md:p-16 flex flex-col justify-center dark-section w-full">
               <h2 className="text-3xl md:text-5xl font-serif font-light text-foreground mb-4">About Crochet Dwell</h2>
               <div className="w-12 h-[1px] bg-accent mb-6" />
               <p className="text-base text-foreground/85 leading-relaxed font-light mb-8 max-w-xl">
@@ -444,7 +444,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>

@@ -83,9 +83,9 @@ export default function Navbar() {
                 <Image
                   src="/logo.jpeg"
                   alt="Crochet Dwell Logo"
-                  width={42}
-                  height={42}
-                  className={`w-9 h-9 sm:w-10 sm:h-10 object-cover rounded-full border-2 shadow-sm ${
+                  width={48}
+                  height={48}
+                  className={`w-10 h-10 sm:w-12 sm:h-12 object-cover rounded-full border-2 shadow-sm ${
                     isScrolled ? 'border-accent/40' : 'border-primary/20'
                   }`}
                 />
