@@ -70,7 +70,7 @@ export default function Navbar() {
           className={`w-full transition-all duration-500 ease-in-out ${
             isScrolled
               ? "max-w-4xl rounded-full bg-[#1E1B4B]/95 text-white backdrop-blur-md border border-white/20 shadow-2xl px-8 h-16 mx-4"
-              : "max-w-5xl rounded-full bg-white/80 text-foreground backdrop-blur-md border border-border shadow-premium px-8 h-18 mx-4"
+              : "max-w-7xl rounded-none bg-transparent border-b border-transparent px-4 sm:px-6 lg:px-8 h-20 mx-0"
           }`}
         >
           <div className="flex justify-between items-center h-full">

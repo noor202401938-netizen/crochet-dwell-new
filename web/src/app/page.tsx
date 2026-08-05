@@ -136,9 +136,9 @@ export default function Home() {
 
           <ScrollReveal animation="fade-up" delay={350} className="order-3 relative mx-auto w-full max-w-[330px] lg:self-start">
             <img
-              src="/images/hero_crochet_3.png"
-              alt="Handmade crochet floral jewelry laid on linen"
-              className="aspect-[4/5] w-full object-cover shadow-[0_24px_60px_rgba(30,27,75,0.18)]"
+              src="/images/hero_yarn_user.jpg"
+              alt="Artisan crochet colorful yarn balls and rose gold scissors"
+              className="aspect-[4/5] w-full object-cover shadow-[0_24px_60px_rgba(30,27,75,0.18)] filter blur-[1.5px] opacity-90 transition-all duration-300 hover:blur-none hover:opacity-100"
               loading="eager"
               decoding="async"
             />
