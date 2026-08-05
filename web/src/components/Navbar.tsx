@@ -81,11 +81,11 @@ export default function Navbar() {
                   alt="Crochet Dwell Logo"
                   width={42}
                   height={42}
-                  className={`w-8 h-8 sm:w-10 sm:h-10 object-cover rounded-full border-2 shadow-sm ${
+                  className={`w-9 h-9 sm:w-10 sm:h-10 object-cover rounded-full border-2 shadow-sm ${
                     isScrolled ? 'border-accent/40' : 'border-primary/20'
                   }`}
                 />
-                <span className={`font-serif text-sm sm:text-base md:text-lg font-bold tracking-wider sm:tracking-widest uppercase transition-colors ${
+                <span className={`font-serif text-[11px] xs:text-xs sm:text-base md:text-lg font-bold tracking-wider sm:tracking-widest uppercase transition-colors ${
                   isScrolled ? 'text-white' : 'text-foreground'
                 }`}>Crochet Dwell</span>
               </Link>
