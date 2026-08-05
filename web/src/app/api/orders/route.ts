@@ -174,7 +174,24 @@ export async function POST(request: Request) {
     }
 
     // ── Generate unique order & tracking numbers ──────────
-    const orderNumber = `ORD-${Date.now()}-${nanoid(6).toUpperCase()}`;
+    let orderNumber = '';
+    let isUnique = false;
+    let attempts = 0;
+    while (!isUnique && attempts < 10) {
+      const randomId = nanoid(6).toUpperCase();
+      orderNumber = `CD-${randomId}`;
+      const existing = await prisma.order.findUnique({
+        where: { orderNumber },
+      });
+      if (!existing) {
+        isUnique = true;
+      }
+      attempts++;
+    }
+    if (!isUnique) {
+      orderNumber = `CD-${Date.now().toString().slice(-6)}-${nanoid(4).toUpperCase()}`;
+    }
+
     const trackingNumber = `TRK-${nanoid(10).toUpperCase()}`;
 
     // ── Create order with stock check in a transaction ────

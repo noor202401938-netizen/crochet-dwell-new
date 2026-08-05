@@ -15,8 +15,14 @@ export default function RootLayoutClient({ children }: { children: React.ReactNo
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:top-3 focus:left-3 focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded-full focus:shadow-lg focus:font-semibold focus:text-sm"
+      >
+        Skip to content
+      </a>
       <Navbar />
-      <div className={`flex-grow ${isHome ? "" : "pt-24 md:pt-28"}`}>{children}</div>
+      <main id="main-content" className={`flex-grow ${isHome ? "" : "pt-24 md:pt-28"}`}>{children}</main>
       <Footer />
     </>
   );

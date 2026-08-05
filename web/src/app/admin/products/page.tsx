@@ -40,7 +40,7 @@ export default function AdminProducts() {
 
   const fetchProducts = () => {
     setLoading(true);
-    fetch('/api/products')
+    fetch(`/api/products?nocache=${Date.now()}`)
       .then((res) => res.json())
       .then((data) => {
         const list = Array.isArray(data) ? data : (data.data || []);

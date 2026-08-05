@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import prisma, { formatProduct, formatReview } from '@/lib/prisma';
+import prisma, { formatProduct, formatReview, attachRatings } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import { UpdateProductSchema } from '@/lib/validation';
 
@@ -16,13 +16,7 @@ async function findProduct(id: string) {
       ],
       deletedAt: null,
     },
-    include: {
-      category: true,
-      reviews: {
-        where: { isApproved: true },
-        select: { rating: true },
-      },
-    },
+    include: { category: true },
   });
 }
 
@@ -51,10 +45,19 @@ export async function GET(
       take: 20,
     });
 
-    return NextResponse.json({
-      product: formatProduct(dbProduct),
-      reviews: dbReviews.map(formatReview),
-    });
+    const [withRatings] = await attachRatings([dbProduct]);
+
+    return NextResponse.json(
+      {
+        product: formatProduct(withRatings),
+        reviews: dbReviews.map(formatReview),
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+        },
+      }
+    );
   } catch (error) {
     console.error('Product fetch error:', error);
     return NextResponse.json(
@@ -115,16 +118,11 @@ export async function PATCH(
         ...(data.tags !== undefined && { tags: data.tags }),
         ...(data.isActive !== undefined && { isActive: data.isActive }),
       },
-      include: {
-        category: true,
-        reviews: {
-          where: { isApproved: true },
-          select: { rating: true },
-        },
-      },
+      include: { category: true },
     });
 
-    return NextResponse.json(formatProduct(updated));
+    const [withRatings] = await attachRatings([updated]);
+    return NextResponse.json(formatProduct(withRatings));
   } catch (error) {
     console.error('Product update error:', error);
     return NextResponse.json(

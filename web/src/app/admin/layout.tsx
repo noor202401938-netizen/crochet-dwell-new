@@ -63,7 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               className="w-9 h-9 object-cover rounded-full border border-white/20 shadow-sm"
             />
             <div>
-              <span className="text-xl font-serif font-bold text-primary tracking-wide block">Admin Panel</span>
+              <span className="text-xl font-serif font-bold text-white tracking-wide block">Admin Panel</span>
               <p className="text-xs text-gray-400 mt-0.5 truncate">{user ? user.fullName : 'Admin'}</p>
             </div>
           </Link>

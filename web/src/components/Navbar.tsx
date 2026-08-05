@@ -124,10 +124,10 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center space-x-2.5 sm:space-x-4">
-              <Link href="/wishlist" className={`relative transition-smooth ${
+              <Link href="/wishlist" aria-label={`Wishlist, ${wishlistItems.length} items`} className={`relative transition-smooth ${
                 isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
               }`}>
-                <Heart className="w-5 h-5" />
+                <Heart className="w-5 h-5" aria-hidden="true" />
                 {wishlistItems.length > 0 && (
                   <span className="animate-badge-pop absolute -top-1.5 -right-1.5 bg-accent text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                     {wishlistItems.length}
@@ -135,10 +135,10 @@ export default function Navbar() {
                 )}
               </Link>
 
-              <Link href="/cart" className={`relative transition-smooth ${
+              <Link href="/cart" aria-label={`Cart, ${cartCount} items`} className={`relative transition-smooth ${
                 isScrolled ? 'text-white/90 hover:text-white' : 'text-foreground/80 hover:text-primary'
               }`}>
-                <ShoppingBag className="w-5 h-5" />
+                <ShoppingBag className="w-5 h-5" aria-hidden="true" />
                 {cartCount > 0 && (
                   <span className="animate-badge-pop absolute -top-1.5 -right-1.5 bg-accent text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                     {cartCount}

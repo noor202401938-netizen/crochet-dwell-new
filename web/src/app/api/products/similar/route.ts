@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import prisma, { formatProduct } from '@/lib/prisma';
+import prisma, { formatProduct, attachRatings } from '@/lib/prisma';
 
 export async function GET(request: Request) {
   try {
@@ -23,16 +23,16 @@ export async function GET(request: Request) {
         deletedAt: null
       },
       take: limit,
-      include: {
-        category: true,
-        reviews: {
-          where: { isApproved: true },
-          select: { rating: true }
-        }
-      }
+      include: { category: true }
     });
 
-    return NextResponse.json(dbProducts.map(formatProduct));
+    const products = (await attachRatings(dbProducts)).map(formatProduct);
+
+    return NextResponse.json(products, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+      },
+    });
   } catch (error) {
     console.error(error);
     return NextResponse.json({ error: 'Failed to fetch similar products' }, { status: 500 });

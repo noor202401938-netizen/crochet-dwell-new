@@ -167,7 +167,7 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
   return (
     <div className="max-w-4xl mx-auto px-4 py-12">
       {/* Thank you card */}
-      <div className="bg-card border border-border/50 rounded-3xl p-8 text-center mb-10 shadow-premium">
+      <div className="bg-card border border-border/50 rounded-3xl p-8 text-center mb-10 shadow-premium no-print">
         <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
         <h1 className="text-3xl font-serif font-bold text-gray-900 mb-2">Thank you, {order.customerName}!</h1>
         <p className="text-gray-600 mb-4">Your order has been placed successfully and is confirmed.</p>
@@ -177,7 +177,7 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
       </div>
 
       {/* Package Tracking Visualizer */}
-      <div className="bg-white border border-gray-150 rounded-3xl p-8 mb-10 shadow-premium">
+      <div className="bg-white border border-gray-150 rounded-3xl p-8 mb-10 shadow-premium no-print">
         <h2 className="text-xl font-serif font-bold text-gray-900 mb-8 flex items-center gap-2">
           <Truck className="w-5 h-5 text-primary" /> Delivery Status Tracking
         </h2>
@@ -243,7 +243,7 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
 
       {/* Returns & Refunds Section */}
       {order.status.toLowerCase() === 'delivered' && (
-        <div className="bg-card border border-border/50 rounded-3xl p-8 mb-10 shadow-premium animate-fade-in">
+        <div className="bg-card border border-border/50 rounded-3xl p-8 mb-10 shadow-premium animate-fade-in no-print">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <h2 className="text-xl font-serif font-bold text-gray-900 mb-1">Returns & Refunds</h2>
@@ -289,13 +289,28 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
                       {returnRequest.adminComment && (
                         <p className="text-gray-800 text-xs bg-gray-50 p-2.5 rounded-xl border border-gray-100">{returnRequest.adminComment}</p>
                       )}
-                      <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-xs text-emerald-800 flex items-start gap-2.5">
-                        <svg className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.761.46 3.473 1.332 4.978L2 22l5.233-1.372c1.447.789 3.076 1.205 4.773 1.205h.005c5.505 0 9.988-4.482 9.988-9.988 0-2.67-1.039-5.18-2.925-7.067C17.189 3.039 14.682 2 12.012 2zm5.727 14.18c-.246.69-1.2 1.27-1.654 1.34-.413.06-.953.08-1.547-.11-.366-.12-.83-.29-1.393-.53-2.39-1.01-3.92-3.44-4.04-3.6-.12-.16-.97-1.29-.97-2.47 0-1.18.62-1.76.84-2.01.23-.25.5-.31.66-.31h.47c.15 0 .36.01.52.39.17.39.59 1.43.64 1.54.05.11.08.24 0 .4-.08.16-.12.26-.24.4-.12.14-.26.31-.37.42-.12.12-.25.26-.11.51.14.25.64 1.05 1.38 1.71.95.84 1.74 1.11 1.99 1.23.25.12.39.1.53-.06.14-.16.62-.72.78-.97.16-.25.32-.21.54-.13.22.08 1.41.67 1.65.79.24.12.39.18.45.28.06.1.06.57-.18 1.26z"/>
-                        </svg>
-                        <div>
-                          <span className="font-bold block mb-0.5 text-emerald-950">Important Logistics Note:</span>
-                          We will contact you on WhatsApp shortly to coordinate the item pickup and complete your refund process. Please follow the instructions provided there.
+                      <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-xs text-emerald-800 flex flex-col gap-3">
+                        <div className="flex items-start gap-2.5">
+                          <svg className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.761.46 3.473 1.332 4.978L2 22l5.233-1.372c1.447.789 3.076 1.205 4.773 1.205h.005c5.505 0 9.988-4.482 9.988-9.988 0-2.67-1.039-5.18-2.925-7.067C17.189 3.039 14.682 2 12.012 2zm5.727 14.18c-.246.69-1.2 1.27-1.654 1.34-.413.06-.953.08-1.547-.11-.366-.12-.83-.29-1.393-.53-2.39-1.01-3.92-3.44-4.04-3.6-.12-.16-.97-1.29-.97-2.47 0-1.18.62-1.76.84-2.01.23-.25.5-.31.66-.31h.47c.15 0 .36.01.52.39.17.39.59 1.43.64 1.54.05.11.08.24 0 .4-.08.16-.12.26-.24.4-.12.14-.26.31-.37.42-.12.12-.25.26-.11.51.14.25.64 1.05 1.38 1.71.95.84 1.74 1.11 1.99 1.23.25.12.39.1.53-.06.14-.16.62-.72.78-.97.16-.25.32-.21.54-.13.22.08 1.41.67 1.65.79.24.12.39.18.45.28.06.1.06.57-.18 1.26z"/>
+                          </svg>
+                          <div>
+                            <span className="font-bold block mb-0.5 text-emerald-950">Important Logistics Note:</span>
+                            We will contact you on WhatsApp at **03290201244** shortly to coordinate the item pickup and complete your refund process. Please follow the instructions provided there.
+                          </div>
+                        </div>
+                        <div className="pl-7 no-print">
+                          <a 
+                            href={`https://wa.me/923290201244?text=Hi%2C%2520I%27m%2520inquiring%2520about%2520my%2520return%2520for%2520order%2520%23${order.orderNumber}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-xl text-[11px] font-bold transition-smooth shadow-sm"
+                          >
+                            <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                              <path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.761.46 3.473 1.332 4.978L2 22l5.233-1.372c1.447.789 3.076 1.205 4.773 1.205h.005c5.505 0 9.988-4.482 9.988-9.988 0-2.67-1.039-5.18-2.925-7.067C17.189 3.039 14.682 2 12.012 2zm5.727 14.18c-.246.69-1.2 1.27-1.654 1.34-.413.06-.953.08-1.547-.11-.366-.12-.83-.29-1.393-.53-2.39-1.01-3.92-3.44-4.04-3.6-.12-.16-.97-1.29-.97-2.47 0-1.18.62-1.76.84-2.01.23-.25.5-.31.66-.31h.47c.15 0 .36.01.52.39.17.39.59 1.43.64 1.54.05.11.08.24 0 .4-.08.16-.12.26-.24.4-.12.14-.26.31-.37.42-.12.12-.25.26-.11.51.14.25.64 1.05 1.38 1.71.95.84 1.74 1.11 1.99 1.23.25.12.39.1.53-.06.14-.16.62-.72.78-.97.16-.25.32-.21.54-.13.22.08 1.41.67 1.65.79.24.12.39.18.45.28.06.1.06.57-.18 1.26z"/>
+                            </svg>
+                            Chat with Support on WhatsApp
+                          </a>
                         </div>
                       </div>
                     </div>
@@ -495,7 +510,7 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
         </div>
       </div>
 
-      <div className="text-center mt-10">
+      <div className="text-center mt-10 no-print">
         <Link href="/shop" className="inline-flex items-center gap-2 px-8 py-3 bg-gray-900 text-white rounded-full font-semibold hover:bg-primary transition-smooth text-sm">
           Return to Shop <ArrowRight className="w-4 h-4" />
         </Link>
@@ -504,27 +519,32 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
       {/* Print CSS Rules */}
       <style>{`
         @media print {
-          body * {
-            visibility: hidden;
+          /* Hide Navbar, Footer, and non-print layout cards */
+          header, footer, nav, .no-print, #print-invoice-btn {
+            display: none !important;
           }
-          #invoice-print-area, #invoice-print-area * {
-            visibility: visible;
+          
+          body {
+            background: white !important;
+            color: black !important;
           }
+
           #invoice-print-area {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
             border: none !important;
             box-shadow: none !important;
             padding: 0 !important;
             margin: 0 !important;
-            background: transparent !important;
-            color-adjust: exact !important;
-            -webkit-print-color-adjust: exact !important;
+            background: white !important;
           }
-          #print-invoice-btn {
-            display: none !important;
+
+          /* Page size and layout margin overrides */
+          @page {
+            size: auto;
+            margin: 15mm 10mm 15mm 10mm;
           }
         }
       `}</style>
@@ -578,7 +598,7 @@ function OrderReviewSection({ items }: { items: OrderItem[] }) {
   };
 
   return (
-    <div className="bg-card border border-primary/20 rounded-3xl p-8 mb-10 shadow-premium">
+    <div className="bg-card border border-primary/20 rounded-3xl p-8 mb-10 shadow-premium no-print">
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center border border-amber-200">
           <Star className="w-5 h-5 fill-current" />

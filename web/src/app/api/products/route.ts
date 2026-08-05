@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { nanoid } from 'nanoid';
 import prisma from '@/lib/prisma';
-import { formatProduct } from '@/lib/prisma';
+import { formatProduct, attachRatings } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import { CreateProductSchema, PaginationSchema, paginationMeta } from '@/lib/validation';
 
@@ -55,27 +55,28 @@ export async function GET(request: Request) {
         orderBy,
         skip: (page - 1) * limit,
         take: limit,
-        include: {
-          category: true,
-          reviews: {
-            where: { isApproved: true },
-            select: { rating: true },
-          },
-        },
+        include: { category: true },
       }),
       prisma.product.count({ where }),
     ]);
 
-    let products = dbProducts.map(formatProduct);
+    let products = (await attachRatings(dbProducts)).map(formatProduct);
 
     if (sort === 'rating') {
       products.sort((a: any, b: any) => b.rating - a.rating);
     }
 
-    return NextResponse.json({
-      data: products,
-      pagination: paginationMeta(total, { page, limit }),
-    });
+    return NextResponse.json(
+      {
+        data: products,
+        pagination: paginationMeta(total, { page, limit }),
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+        },
+      }
+    );
   } catch (error) {
     console.error('Products fetch error:', error);
     return NextResponse.json(
@@ -141,16 +142,11 @@ export async function POST(request: Request) {
         categoryId,
         images: imageJson,
       },
-      include: {
-        category: true,
-        reviews: {
-          where: { isApproved: true },
-          select: { rating: true },
-        },
-      },
+      include: { category: true },
     });
 
-    return NextResponse.json(formatProduct(dbProduct), { status: 201 });
+    const [withRatings] = await attachRatings([dbProduct]);
+    return NextResponse.json(formatProduct(withRatings), { status: 201 });
   } catch (error) {
     console.error('Product creation error:', error);
     return NextResponse.json(
