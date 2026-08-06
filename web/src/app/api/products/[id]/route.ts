@@ -1,11 +1,8 @@
 import { NextResponse } from 'next/server';
+import { unstable_cache } from 'next/cache';
 import prisma, { formatProduct, formatReview, attachRatings } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import { UpdateProductSchema } from '@/lib/validation';
-
-// Cache GET responses at the edge for 60s. Next ignores a manually-set
-// s-maxage on route handlers — this segment config is what emits it.
-export const revalidate = 60;
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -24,37 +21,47 @@ async function findProduct(id: string) {
   });
 }
 
+// Cache the DB work per id/slug, same pattern as the list route. `revalidate`
+// segment caching stampedes under load on a dynamic [id] handler; this doesn't.
+// Returns null for missing products (cached too, so 404 floods skip the DB).
+const getProductDetail = unstable_cache(
+  async (idOrSlug: string) => {
+    const dbProduct = await findProduct(idOrSlug);
+    if (!dbProduct) return null;
+    const [dbReviews, [withRatings]] = await Promise.all([
+      prisma.review.findMany({
+        where: { productId: dbProduct.id, isApproved: true },
+        include: { user: true },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      }),
+      attachRatings([dbProduct]),
+    ]);
+    return {
+      product: formatProduct(withRatings),
+      reviews: dbReviews.map(formatReview),
+    };
+  },
+  ['product-detail'],
+  { revalidate: 60, tags: ['products'] }
+);
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const dbProduct = await findProduct(id);
+    const detail = await getProductDetail(id);
 
-    if (!dbProduct) {
+    if (!detail) {
       return NextResponse.json(
         { error: 'Product not found' },
         { status: 404 }
       );
     }
 
-    const dbReviews = await prisma.review.findMany({
-      where: {
-        productId: dbProduct.id,
-        isApproved: true,
-      },
-      include: { user: true },
-      orderBy: { createdAt: 'desc' },
-      take: 20,
-    });
-
-    const [withRatings] = await attachRatings([dbProduct]);
-
-    return NextResponse.json({
-      product: formatProduct(withRatings),
-      reviews: dbReviews.map(formatReview),
-    });
+    return NextResponse.json(detail);
   } catch (error) {
     console.error('Product fetch error:', error);
     return NextResponse.json(
