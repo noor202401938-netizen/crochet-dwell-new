@@ -3,6 +3,10 @@ import prisma, { formatProduct, formatReview, attachRatings } from '@/lib/prisma
 import { requireAdmin } from '@/lib/auth';
 import { UpdateProductSchema } from '@/lib/validation';
 
+// Cache GET responses at the edge for 60s. Next ignores a manually-set
+// s-maxage on route handlers — this segment config is what emits it.
+export const revalidate = 60;
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -47,17 +51,10 @@ export async function GET(
 
     const [withRatings] = await attachRatings([dbProduct]);
 
-    return NextResponse.json(
-      {
-        product: formatProduct(withRatings),
-        reviews: dbReviews.map(formatReview),
-      },
-      {
-        headers: {
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
-        },
-      }
-    );
+    return NextResponse.json({
+      product: formatProduct(withRatings),
+      reviews: dbReviews.map(formatReview),
+    });
   } catch (error) {
     console.error('Product fetch error:', error);
     return NextResponse.json(

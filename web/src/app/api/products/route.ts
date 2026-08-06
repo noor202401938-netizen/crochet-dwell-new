@@ -1,9 +1,32 @@
 import { NextResponse } from 'next/server';
+import { unstable_cache } from 'next/cache';
 import { nanoid } from 'nanoid';
 import prisma from '@/lib/prisma';
 import { formatProduct, attachRatings } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import { CreateProductSchema, PaginationSchema, paginationMeta } from '@/lib/validation';
+
+// The route stays dynamic (it reads searchParams), so segment `revalidate` can't
+// cache it. Cache the DB work instead, keyed by the query params, so identical
+// reads within 60s skip Postgres entirely — the measured throughput bottleneck.
+const getProducts = unstable_cache(
+  async (where: Record<string, unknown>, orderBy: Record<string, string>[], page: number, limit: number) => {
+    const [dbProducts, total] = await Promise.all([
+      prisma.product.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * limit,
+        take: limit,
+        include: { category: true },
+      }),
+      prisma.product.count({ where }),
+    ]);
+    const products = (await attachRatings(dbProducts)).map(formatProduct);
+    return { products, total };
+  },
+  ['products-list'],
+  { revalidate: 60, tags: ['products'] }
+);
 
 export async function GET(request: Request) {
   try {
@@ -49,34 +72,16 @@ export async function GET(request: Request) {
       orderBy.push({ price: 'desc' });
     }
 
-    const [dbProducts, total] = await Promise.all([
-      prisma.product.findMany({
-        where,
-        orderBy,
-        skip: (page - 1) * limit,
-        take: limit,
-        include: { category: true },
-      }),
-      prisma.product.count({ where }),
-    ]);
-
-    let products = (await attachRatings(dbProducts)).map(formatProduct);
+    const { products, total } = await getProducts(where, orderBy, page, limit);
 
     if (sort === 'rating') {
       products.sort((a: any, b: any) => b.rating - a.rating);
     }
 
-    return NextResponse.json(
-      {
-        data: products,
-        pagination: paginationMeta(total, { page, limit }),
-      },
-      {
-        headers: {
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
-        },
-      }
-    );
+    return NextResponse.json({
+      data: products,
+      pagination: paginationMeta(total, { page, limit }),
+    });
   } catch (error) {
     console.error('Products fetch error:', error);
     return NextResponse.json(
