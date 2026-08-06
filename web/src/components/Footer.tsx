@@ -153,8 +153,22 @@ export default function Footer() {
 
       {/* Sub-Footer Bar */}
       <div className="bg-[#120F30] text-[#FAF6F0]/50 text-xs py-4 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-2">
-          <p>© 2026 Crochet Dwell. All rights reserved.</p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex flex-col md:flex-row items-center gap-1.5 md:gap-4">
+            <p>© 2026 Crochet Dwell. All rights reserved.</p>
+            <span className="hidden md:inline text-[#FAF6F0]/20">|</span>
+            <p>
+              Developed by{' '}
+              <a 
+                href="https://sixtyhours.tech" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="hover:text-[#FAF6F0] transition-smooth underline underline-offset-2"
+              >
+                Sixty Hours
+              </a>
+            </p>
+          </div>
           <p className="font-serif italic text-[#FAF6F0]/70 flex items-center gap-1">
             Handmade with <span className="text-[#8B7EC8]">♥</span> all over the world.
           </p>
