@@ -59,7 +59,8 @@ export default async function Home() {
             src="/images/hero_yarn_user.jpg"
             alt="Artisan crochet colorful yarn balls and rose gold scissors background"
             fill
-            priority
+            priority={true}
+            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 48vw"
             className="object-cover opacity-35 filter blur-[1.5px] select-none"
             style={{
@@ -76,7 +77,8 @@ export default async function Home() {
               alt="Lavender crochet handbag with handmade jewelry"
               width={320}
               height={320}
-              priority
+              priority={true}
+              fetchPriority="high"
               className="aspect-square w-full rounded-full object-cover shadow-[0_24px_60px_rgba(30,27,75,0.18)]"
             />
             {/* Circular spinning badge overlay */}

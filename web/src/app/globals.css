@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap');
 @import "tailwindcss";
 
 html {
@@ -41,7 +40,7 @@ html {
   --color-night-atlas: #1E1B4B;
   --color-cream-drift: #FAFAFA;
   --font-serif: var(--font-serif);
-  --font-script: 'Alex Brush', cursive;
+  --font-script: var(--font-script);
 
   /* Tell Tailwind to resolve dynamic context-based grays using variables */
   --color-gray-50: var(--color-gray-50);
