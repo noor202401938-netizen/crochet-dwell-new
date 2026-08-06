@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { unstable_cache } from 'next/cache';
 import prisma, { formatProduct, formatReview, attachRatings } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import { UpdateProductSchema } from '@/lib/validation';
@@ -21,47 +20,44 @@ async function findProduct(id: string) {
   });
 }
 
-// Cache the DB work per id/slug, same pattern as the list route. `revalidate`
-// segment caching stampedes under load on a dynamic [id] handler; this doesn't.
-// Returns null for missing products (cached too, so 404 floods skip the DB).
-const getProductDetail = unstable_cache(
-  async (idOrSlug: string) => {
-    const dbProduct = await findProduct(idOrSlug);
-    if (!dbProduct) return null;
-    const [dbReviews, [withRatings]] = await Promise.all([
-      prisma.review.findMany({
-        where: { productId: dbProduct.id, isApproved: true },
-        include: { user: true },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-      }),
-      attachRatings([dbProduct]),
-    ]);
-    return {
-      product: formatProduct(withRatings),
-      reviews: dbReviews.map(formatReview),
-    };
-  },
-  ['product-detail'],
-  { revalidate: 60, tags: ['products'] }
-);
-
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const detail = await getProductDetail(id);
+    const dbProduct = await findProduct(id);
 
-    if (!detail) {
+    if (!dbProduct) {
       return NextResponse.json(
         { error: 'Product not found' },
         { status: 404 }
       );
     }
 
-    return NextResponse.json(detail);
+    const dbReviews = await prisma.review.findMany({
+      where: {
+        productId: dbProduct.id,
+        isApproved: true,
+      },
+      include: { user: true },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
+
+    const [withRatings] = await attachRatings([dbProduct]);
+
+    return NextResponse.json(
+      {
+        product: formatProduct(withRatings),
+        reviews: dbReviews.map(formatReview),
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+        },
+      }
+    );
   } catch (error) {
     console.error('Product fetch error:', error);
     return NextResponse.json(
