@@ -266,7 +266,7 @@ export default async function Home() {
                 href="/about"
                 className="px-8 py-3.5 bg-accent hover:bg-accent/90 text-white rounded-full font-semibold text-xs tracking-wider uppercase transition-smooth w-fit"
               >
-                Learn More
+                Learn More About Crochet Dwell
               </Link>
 
               {/* Vertical Features list inside dark column */}
