@@ -5,11 +5,11 @@ import { useState, useEffect } from 'react';
 import { Search, Package, Truck, CheckCircle, Clock, MapPin, AlertCircle, ArrowRight } from 'lucide-react';
 
 const ORDER_STATUSES = [
-  { key: 'pending',    label: 'Order Placed',    icon: Package,      color: 'text-blue-500',  bg: 'bg-blue-50',  border: 'border-blue-200' },
-  { key: 'confirmed',  label: 'Confirmed',        icon: CheckCircle,  color: 'text-purple-500', bg: 'bg-purple-50', border: 'border-purple-200' },
-  { key: 'processing', label: 'Being Prepared',   icon: Clock,        color: 'text-yellow-600', bg: 'bg-yellow-50', border: 'border-yellow-200' },
-  { key: 'shipped',    label: 'Dispatched',        icon: Truck,        color: 'text-accent',    bg: 'bg-accent/5', border: 'border-accent/25' },
-  { key: 'delivered',  label: 'Delivered',         icon: MapPin,       color: 'text-green-600', bg: 'bg-green-50', border: 'border-green-200' },
+  { key: 'pending',    label: 'Order Placed',    icon: Package,      color: 'text-blue-700',  bg: 'bg-blue-50',  border: 'border-blue-200' },
+  { key: 'confirmed',  label: 'Confirmed',        icon: CheckCircle,  color: 'text-purple-700', bg: 'bg-purple-50', border: 'border-purple-200' },
+  { key: 'processing', label: 'Being Prepared',   icon: Clock,        color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200' },
+  { key: 'shipped',    label: 'Dispatched',        icon: Truck,        color: 'text-indigo-700', bg: 'bg-indigo-50', border: 'border-indigo-200' },
+  { key: 'delivered',  label: 'Delivered',         icon: MapPin,       color: 'text-green-700', bg: 'bg-green-50', border: 'border-green-200' },
 ];
 
 interface TrackResult {

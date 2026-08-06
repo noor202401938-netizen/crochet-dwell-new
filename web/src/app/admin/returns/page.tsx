@@ -267,7 +267,7 @@ export default function AdminReturns() {
                       <button
                         onClick={() => handleResolve('approved')}
                         disabled={resolving}
-                        className="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-smooth flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+                        className="py-2.5 px-4 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold rounded-xl transition-smooth flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
                       >
                         <CheckCircle2 className="w-4 h-4" /> Approve & Refund
                       </button>

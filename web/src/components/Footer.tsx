@@ -70,18 +70,16 @@ export default function Footer() {
                 <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
             </a>
-          </div>
-          <div className="pt-2">
             <a 
               href="https://wa.me/923290201244" 
               target="_blank" 
               rel="noreferrer" 
-              className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-[#FAF6F0] rounded-full text-xs font-semibold transition-smooth shadow-md"
+              aria-label="Chat with us on WhatsApp" 
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-smooth border border-white/20"
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                 <path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.761.46 3.473 1.332 4.978L2 22l5.233-1.372c1.447.789 3.076 1.205 4.773 1.205h.005c5.505 0 9.988-4.482 9.988-9.988 0-2.67-1.039-5.18-2.925-7.067C17.189 3.039 14.682 2 12.012 2zm5.727 14.18c-.246.69-1.2 1.27-1.654 1.34-.413.06-.953.08-1.547-.11-.366-.12-.83-.29-1.393-.53-2.39-1.01-3.92-3.44-4.04-3.6-.12-.16-.97-1.29-.97-2.47 0-1.18.62-1.76.84-2.01.23-.25.5-.31.66-.31h.47c.15 0 .36.01.52.39.17.39.59 1.43.64 1.54.05.11.08.24 0 .4-.08.16-.12.26-.24.4-.12.14-.26.31-.37.42-.12.12-.25.26-.11.51.14.25.64 1.05 1.38 1.71.95.84 1.74 1.11 1.99 1.23.25.12.39.1.53-.06.14-.16.62-.72.78-.97.16-.25.32-.21.54-.13.22.08 1.41.67 1.65.79.24.12.39.18.45.28.06.1.06.57-.18 1.26z"/>
               </svg>
-              <span>WhatsApp: 03290201244</span>
             </a>
           </div>
         </div>
