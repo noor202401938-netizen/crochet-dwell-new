@@ -49,7 +49,7 @@ export default async function Home() {
     <div className="relative min-h-screen">
       <JsonLd data={homeSchema} />
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-border/30 bg-[#FAF7F2] pt-28 md:pt-36">
+      <section className="relative overflow-hidden border-b border-border/30 bg-[#FAF7F2] pt-20 md:pt-24">
         {/* Soft Background Gradients */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_24%,rgba(139,126,200,0.16),transparent_31%),radial-gradient(circle_at_86%_28%,rgba(208,209,230,0.22),transparent_34%)]" />
 
