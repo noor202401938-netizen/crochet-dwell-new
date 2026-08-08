@@ -28,6 +28,7 @@ export async function GET() {
           totalAmount: true,
           status: true,
           paymentStatus: true,
+          reviewRequested: true,
           createdAt: true,
           items: {
             select: {

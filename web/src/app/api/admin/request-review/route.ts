@@ -22,13 +22,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    // In a real system, an email template service would send an automated email here.
-    // For our app, we log the action and return confirmation metadata.
-    console.log(`[ADMIN ACTION] Review request email generated for order #${order.orderNumber} to ${order.customerEmail}`);
+    // Set reviewRequested to true in database
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { reviewRequested: true },
+    });
+
+    console.log(`[ADMIN ACTION] Review request added to dashboard for order #${order.orderNumber} (User: ${order.customerEmail})`);
 
     return NextResponse.json({
       success: true,
-      message: `Review request sent to ${order.customerEmail} for order #${order.orderNumber}`,
+      message: `Review request added to user dashboard for order #${order.orderNumber}`,
       reviewLink: `/orders/${order.id}`,
     });
   } catch (err: any) {

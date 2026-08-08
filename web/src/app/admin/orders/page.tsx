@@ -24,6 +24,7 @@ interface Order {
   paymentMethod: string;
   paymentStatus: string;
   status: string;
+  reviewRequested: boolean;
   subtotal: number;
   shippingCost: number;
   totalAmount: number;
@@ -73,7 +74,13 @@ export default function AdminOrders() {
       });
       const data = await res.json();
       if (res.ok) {
-        setReviewMessage('Review request sent to customer email successfully!');
+        setReviewMessage('Review request added to customer dashboard successfully!');
+        setOrders(
+          orders.map((o) => (o.id === orderId ? { ...o, reviewRequested: true } : o))
+        );
+        if (selectedOrder?.id === orderId) {
+          setSelectedOrder({ ...selectedOrder, reviewRequested: true });
+        }
       } else {
         alert(data.error || 'Failed to send review request');
       }
@@ -122,11 +129,24 @@ export default function AdminOrders() {
         body: JSON.stringify({ status: newStatus }),
       });
       if (res.ok) {
+        const isShipped = newStatus.toLowerCase() === 'shipped';
         setOrders(
-          orders.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+          orders.map((o) =>
+            o.id === orderId
+              ? {
+                  ...o,
+                  status: newStatus,
+                  ...(isShipped && { reviewRequested: true }),
+                }
+              : o
+          )
         );
         if (selectedOrder?.id === orderId) {
-          setSelectedOrder({ ...selectedOrder, status: newStatus });
+          setSelectedOrder({
+            ...selectedOrder,
+            status: newStatus,
+            ...(isShipped && { reviewRequested: true }),
+          });
         }
       }
     } catch (err) {
@@ -282,11 +302,24 @@ export default function AdminOrders() {
 
                 <button
                   onClick={() => handleRequestReview(selectedOrder.id)}
-                  disabled={requestingReview}
-                  className="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold rounded-xl transition-smooth flex items-center justify-center gap-2 disabled:opacity-50"
+                  disabled={requestingReview || selectedOrder.reviewRequested}
+                  className={`w-full py-2.5 px-4 text-xs font-semibold rounded-xl transition-smooth flex items-center justify-center gap-2 disabled:opacity-50 ${
+                    selectedOrder.reviewRequested
+                      ? 'bg-green-50 text-green-800 border border-green-200 cursor-not-allowed'
+                      : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300'
+                  }`}
                 >
-                  <Star className="w-4 h-4 text-amber-600 fill-amber-500" />
-                  {requestingReview ? 'Sending Request...' : 'Request Customer Review'}
+                  {selectedOrder.reviewRequested ? (
+                    <>
+                      <Check className="w-4 h-4 text-green-600" />
+                      Review Requested
+                    </>
+                  ) : (
+                    <>
+                      <Star className="w-4 h-4 text-amber-600 fill-amber-500" />
+                      {requestingReview ? 'Sending Request...' : 'Request Customer Review'}
+                    </>
+                  )}
                 </button>
               </div>
             </div>

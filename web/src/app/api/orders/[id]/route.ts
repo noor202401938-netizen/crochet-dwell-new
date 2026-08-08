@@ -58,6 +58,7 @@ function formatOrder(ord: NonNullable<Awaited<ReturnType<typeof findOrder>>>) {
     shippingCost: Number(ord.shippingCost),
     totalAmount: Number(ord.totalAmount),
     status: ord.status,
+    reviewRequested: ord.reviewRequested,
     createdAt: ord.createdAt.toISOString(),
     trackingInfo,
     items: ord.items.map((item: any) => ({
@@ -140,7 +141,10 @@ export async function PATCH(
         status,
         ...(paymentStatus && { paymentStatus }),
         statusUpdatedAt: new Date(),
-        ...(status === 'shipped' && { shippedAt: new Date() }),
+        ...(status === 'shipped' && { 
+          shippedAt: new Date(),
+          reviewRequested: true 
+        }),
         ...(status === 'delivered' && { deliveredAt: new Date() }),
         ...(status === 'cancelled' && { cancelledAt: new Date() }),
       },

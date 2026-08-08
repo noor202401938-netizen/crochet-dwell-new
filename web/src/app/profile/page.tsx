@@ -31,6 +31,7 @@ interface Order {
   totalAmount: number;
   status: string;
   paymentStatus: string;
+  reviewRequested: boolean;
   createdAt: string;
   items: OrderItem[];
 }
@@ -378,6 +379,14 @@ export default function ProfilePage() {
                           <span className="text-xs text-foreground/50">{new Date(order.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                         </div>
                         <div className="flex items-center gap-2">
+                          {order.reviewRequested && (
+                            <Link 
+                              href={`/orders/${order.id}`} 
+                              className="text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-full transition-smooth flex items-center gap-1 shrink-0"
+                            >
+                              ★ Leave Review
+                            </Link>
+                          )}
                           <span className={`text-[11px] font-semibold px-3 py-1 rounded-full capitalize ${
                             order.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' :
                             order.status === 'shipped' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'

@@ -68,6 +68,7 @@ export async function GET(request: Request) {
       shippingCost: Number(ord.shippingCost),
       totalAmount: Number(ord.totalAmount),
       status: ord.status,
+      reviewRequested: ord.reviewRequested,
       createdAt: ord.createdAt.toISOString(),
       items: ord.items.map((item: any) => ({
         productId: item.productId,

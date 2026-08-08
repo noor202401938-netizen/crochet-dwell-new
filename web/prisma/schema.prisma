@@ -149,6 +149,7 @@ model Order {
   transactionId    String?   @map("transaction_id")
   status           String    @default("pending")
   statusUpdatedAt  DateTime  @default(now()) @map("status_updated_at") @db.Timestamptz
+  reviewRequested  Boolean   @default(false) @map("review_requested")
   notes            String?
   customerNotes    String?   @map("customer_notes")
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
