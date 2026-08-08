@@ -25,6 +25,7 @@ interface Order {
   paymentMethod: string;
   paymentStatus: string;
   status: string;
+  reviewRequested: boolean;
   subtotal: number;
   shippingCost: number;
   totalAmount: number;
@@ -241,9 +242,9 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
         </div>
       </div>
 
-      {/* Delivered Order - Leave a Review Section */}
-      {order.status.toLowerCase() === 'delivered' && (
-        <OrderReviewSection items={order.items} />
+      {/* Leave a Review Section - shown when review requested OR delivered */}
+      {(order.reviewRequested || order.status.toLowerCase() === 'delivered') && (
+        <OrderReviewSection items={order.items} orderId={order.id} />
       )}
 
       {/* Returns & Refunds Section */}
@@ -446,11 +447,6 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
         </div>
       )}
 
-      {/* Delivered Order - Leave a Review Section */}
-      {order.status.toLowerCase() === 'delivered' && (
-        <OrderReviewSection items={order.items} />
-      )}
-
       {/* Invoice Details */}
       <div id="invoice-print-area" className="bg-card border border-border/50 rounded-3xl p-8 shadow-premium">
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-border">
@@ -557,7 +553,7 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
   );
 }
 
-function OrderReviewSection({ items }: { items: OrderItem[] }) {
+function OrderReviewSection({ items, orderId }: { items: OrderItem[]; orderId: string }) {
   const [selectedProductId, setSelectedProductId] = useState(items[0]?.productId || '');
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState('');
@@ -583,6 +579,7 @@ function OrderReviewSection({ items }: { items: OrderItem[] }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           productId: selectedProductId,
+          orderId,
           rating,
           title,
           content,
