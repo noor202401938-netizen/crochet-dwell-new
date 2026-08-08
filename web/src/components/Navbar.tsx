@@ -6,6 +6,7 @@ import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { ShoppingBag, Heart, Menu, X, User } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function Navbar() {
   const cartItems = useCartStore((state) => state.items);
@@ -14,6 +15,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [user, setUser] = useState<{ fullName: string; isAdmin: boolean } | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -26,7 +28,7 @@ export default function Navbar() {
         }
       })
       .catch(() => setUser(null));
-  }, []);
+  }, [pathname]);
 
   const handleLogout = async () => {
     try {

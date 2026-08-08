@@ -194,25 +194,45 @@ export async function POST(request: Request) {
       phone: data.customerPhone || '',
     };
 
-    const dbOrder = await prisma.$transaction(async (tx: any) => {
-      // Check and decrement stock for each item
-      for (const item of data.items) {
-        const product = await tx.product.findUnique({
-          where: { id: item.productId },
-          select: { stockQuantity: true, name: true },
-        });
+    // Resolve all input items to use the absolute database UUID id
+    const resolvedItems = data.items.map((item) => {
+      const dbProduct = productMap.get(item.productId);
+      return {
+        productId: dbProduct.id,
+        quantity: item.quantity,
+      };
+    });
 
+    const dbOrder = await prisma.$transaction(async (tx: any) => {
+      // 1. Fetch all products in the transaction in a single query (batch)
+      const productsInTx = await tx.product.findMany({
+        where: { id: { in: resolvedItems.map((i) => i.productId) } },
+        select: { id: true, name: true, stockQuantity: true },
+      });
+
+      const productMapInTx = new Map<string, { id: string; name: string; stockQuantity: number }>(
+        productsInTx.map((p: any) => [p.id, p])
+      );
+
+      // 2. Validate stock for all items
+      for (const item of resolvedItems) {
+        const product = productMapInTx.get(item.productId);
         if (!product || product.stockQuantity < item.quantity) {
           throw new Error(
             `Insufficient stock for "${product?.name || item.productId}". Available: ${product?.stockQuantity || 0}, Requested: ${item.quantity}`
           );
         }
-
-        await tx.product.update({
-          where: { id: item.productId },
-          data: { stockQuantity: { decrement: item.quantity } },
-        });
       }
+
+      // 3. Decrement stock for all items in parallel (concurrently)
+      await Promise.all(
+        resolvedItems.map((item) =>
+          tx.product.update({
+            where: { id: item.productId },
+            data: { stockQuantity: { decrement: item.quantity } },
+          })
+        )
+      );
 
       // Create the order
       const ord = await tx.order.create({
@@ -231,7 +251,7 @@ export async function POST(request: Request) {
           paymentStatus: 'pending',
           status: 'pending',
           items: {
-            create: data.items.map((item) => {
+            create: resolvedItems.map((item) => {
               const product = productMap.get(item.productId) as any;
               const imageList = Array.isArray(product.images)
                 ? product.images
