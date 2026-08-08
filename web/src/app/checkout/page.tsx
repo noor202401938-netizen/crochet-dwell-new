@@ -27,14 +27,35 @@ export default function Checkout() {
   const [selectedAddrId, setSelectedAddrId] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
-    fetch('/api/user/addresses')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.addresses && data.addresses.length > 0) {
-          setSavedAddresses(data.addresses);
-          const defaultAddr = data.addresses.find((a: any) => a.isDefaultShipping) || data.addresses[0];
+    let active = true;
+
+    async function checkAuthAndLoadData() {
+      try {
+        const authRes = await fetch('/api/auth/me');
+        const authData = await authRes.json();
+
+        if (!authData.user) {
+          if (active) {
+            router.push('/login?callbackUrl=/checkout');
+          }
+          return;
+        }
+
+        if (active) {
+          setName(authData.user.fullName || '');
+          setEmail(authData.user.email || '');
+        }
+
+        // Only fetch addresses if user is authenticated
+        const addrRes = await fetch('/api/user/addresses');
+        const addrData = await addrRes.json();
+
+        if (active && addrData.addresses && addrData.addresses.length > 0) {
+          setSavedAddresses(addrData.addresses);
+          const defaultAddr = addrData.addresses.find((a: any) => a.isDefaultShipping) || addrData.addresses[0];
           if (defaultAddr) {
             setSelectedAddrId(defaultAddr.id);
             setStreet(defaultAddr.street || '');
@@ -43,19 +64,24 @@ export default function Checkout() {
             if (defaultAddr.phone) setPhone(defaultAddr.phone);
           }
         }
-      })
-      .catch(() => {});
-
-    fetch('/api/auth/me')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.user) {
-          setName((prev) => prev || data.user.fullName || '');
-          setEmail((prev) => prev || data.user.email || '');
+      } catch (err) {
+        console.error('Failed to load user or address data', err);
+        if (active) {
+          router.push('/login?callbackUrl=/checkout');
         }
-      })
-      .catch(() => {});
-  }, []);
+      } finally {
+        if (active) {
+          setCheckingAuth(false);
+        }
+      }
+    }
+
+    checkAuthAndLoadData();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const handleSelectSavedAddress = (id: string) => {
     setSelectedAddrId(id);
@@ -115,6 +141,15 @@ export default function Checkout() {
       setSubmitting(false);
     }
   };
+
+  if (checkingAuth) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-24 text-center">
+        <h1 className="text-2xl font-serif font-bold text-gray-900 mb-4">Checking authentication...</h1>
+        <p className="text-sm text-gray-500">Please wait while we verify your session.</p>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (

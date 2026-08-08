@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { User, Mail, Lock } from 'lucide-react';
 
-export default function SignUp() {
+function SignUpForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get('callbackUrl') || '/';
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,11 +21,15 @@ export default function SignUp() {
       .then((res) => res.json())
       .then((data) => {
         if (data.user) {
-          router.push(data.user.isAdmin ? '/admin' : '/');
+          if (callbackUrl && callbackUrl !== '/') {
+            router.push(callbackUrl);
+          } else {
+            router.push(data.user.isAdmin ? '/admin' : '/');
+          }
         }
       })
       .catch(() => {});
-  }, [router]);
+  }, [router, callbackUrl]);
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,7 +54,7 @@ export default function SignUp() {
         return;
       }
 
-      router.push('/');
+      router.push(callbackUrl);
       router.refresh();
     } catch {
       setError('Network error. Please try again.');
@@ -131,12 +138,23 @@ export default function SignUp() {
         <div className="text-center text-xs text-gray-500">
           <p>
             Already have an account?{' '}
-            <Link href="/login" className="text-primary font-semibold hover:underline">
+            <Link
+              href={callbackUrl && callbackUrl !== '/' ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/login"}
+              className="text-primary font-semibold hover:underline"
+            >
               Log in
             </Link>
           </p>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignUp() {
+  return (
+    <Suspense fallback={<div className="max-w-md mx-auto px-4 py-24 text-center">Loading sign up form...</div>}>
+      <SignUpForm />
+    </Suspense>
   );
 }

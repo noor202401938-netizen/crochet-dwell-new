@@ -50,21 +50,26 @@ export default function OrderSuccess({ params }: { params: Promise<{ id: string 
     fetch(`/api/orders/${id}`)
       .then((res) => res.json())
       .then((data) => {
-        setOrder(data);
-        setLoading(false);
-        if (data?.items) {
-          const initialQuantities: Record<string, number> = {};
-          const initialSelected: Record<string, boolean> = {};
-          data.items.forEach((item: any) => {
-            initialQuantities[item.productId] = 1;
-            initialSelected[item.productId] = false;
-          });
-          setReturnQuantities(initialQuantities);
-          setReturnSelected(initialSelected);
+        if (data.error) {
+          setOrder(null);
+        } else {
+          setOrder(data);
+          if (data?.items) {
+            const initialQuantities: Record<string, number> = {};
+            const initialSelected: Record<string, boolean> = {};
+            data.items.forEach((item: any) => {
+              initialQuantities[item.productId] = 1;
+              initialSelected[item.productId] = false;
+            });
+            setReturnQuantities(initialQuantities);
+            setReturnSelected(initialSelected);
+          }
         }
+        setLoading(false);
       })
       .catch((err) => {
         console.error(err);
+        setOrder(null);
         setLoading(false);
       });
 

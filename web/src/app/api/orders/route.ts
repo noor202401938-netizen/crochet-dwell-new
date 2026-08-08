@@ -154,24 +154,15 @@ export async function POST(request: Request) {
 
     const totalAmount = subtotal + shippingCost;
 
-    // ── Get or create user (guest checkout) ───────────────
+    // ── Get or create user (checkout requires session) ───
     const session = await getSession();
-    let userId: string;
-
-    if (session) {
-      userId = session.id;
-    } else {
-      const user = await prisma.user.upsert({
-        where: { email: data.customerEmail },
-        update: {},
-        create: {
-          email: data.customerEmail,
-          fullName: data.customerName,
-          phone: data.customerPhone || null,
-        },
-      });
-      userId = user.id;
+    if (!session) {
+      return NextResponse.json(
+        { error: 'You must be signed in to place an order.' },
+        { status: 401 }
+      );
     }
+    const userId = session.id;
 
     // ── Generate unique order & tracking numbers ──────────
     let orderNumber = '';

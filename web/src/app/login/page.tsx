@@ -20,11 +20,15 @@ function LoginForm() {
       .then((res) => res.json())
       .then((data) => {
         if (data.user) {
-          router.push(data.user.isAdmin ? '/admin' : '/');
+          if (callbackUrl && callbackUrl !== '/') {
+            router.push(callbackUrl);
+          } else {
+            router.push(data.user.isAdmin ? '/admin' : '/');
+          }
         }
       })
       .catch(() => {});
-  }, [router]);
+  }, [router, callbackUrl]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,7 +121,10 @@ function LoginForm() {
         <div className="text-center text-xs text-gray-500 space-y-3">
           <p>
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-primary font-semibold hover:underline">
+            <Link
+              href={callbackUrl && callbackUrl !== '/' ? `/signup?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/signup"}
+              className="text-primary font-semibold hover:underline"
+            >
               Create one
             </Link>
           </p>
