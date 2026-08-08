@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Package, MapPin, Heart, LogOut, CheckCircle2, AlertCircle, ShoppingBag, Plus, Trash2, Check } from 'lucide-react';
+import { User, Package, MapPin, Heart, LogOut, CheckCircle2, AlertCircle, ShoppingBag, Plus, Trash2, Check, Star } from 'lucide-react';
 import { useWishlistStore } from '@/store/wishlistStore';
 
 interface Address {
@@ -51,7 +51,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'addresses'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'addresses' | 'reviews'>('profile');
   
   // Edit profile form state
   const [fullName, setFullName] = useState('');
@@ -274,6 +274,23 @@ export default function ProfilePage() {
               {profile.addresses.length}
             </span>
           </button>
+          <button
+            onClick={() => setActiveTab('reviews')}
+            className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl text-sm font-semibold transition-smooth ${
+              activeTab === 'reviews'
+                ? 'bg-primary text-white shadow-md'
+                : 'bg-card text-foreground/80 hover:bg-primary/5 hover:text-primary border border-border/50'
+            }`}
+          >
+            <span className="flex items-center gap-3">
+              <Star className="w-4 h-4" /> Reviews
+            </span>
+            {profile.orders.filter((o) => o.reviewRequested).length > 0 && (
+              <span className="text-xs bg-amber-400 text-white px-2 py-0.5 rounded-full font-bold">
+                {profile.orders.filter((o) => o.reviewRequested).length}
+              </span>
+            )}
+          </button>
           <Link
             href="/wishlist"
             className="w-full flex items-center justify-between px-5 py-3.5 rounded-2xl text-sm font-semibold bg-card text-foreground/80 hover:bg-primary/5 hover:text-primary border border-border/50 transition-smooth"
@@ -419,7 +436,55 @@ export default function ProfilePage() {
             </div>
           )}
 
-          {/* TAB 3: Saved Addresses */}
+          {/* TAB 3: Reviews */}
+          {activeTab === 'reviews' && (
+            <div className="bg-card border border-border/70 rounded-3xl p-6 sm:p-8 shadow-sm">
+              <h2 className="text-xl font-serif font-bold text-foreground mb-1">Review Requests</h2>
+              <p className="text-xs text-foreground/60 mb-6">Orders where a review has been requested by the seller.</p>
+
+              {profile.orders.filter((o) => o.reviewRequested).length === 0 ? (
+                <div className="text-center py-12 bg-background/50 rounded-2xl border border-dashed border-border/80">
+                  <Star className="w-12 h-12 text-foreground/30 mx-auto mb-3" />
+                  <p className="text-sm font-semibold text-foreground/70">No review requests yet</p>
+                  <p className="text-xs text-foreground/50">When the seller requests a review for your order, it will appear here.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {profile.orders
+                    .filter((o) => o.reviewRequested)
+                    .map((order) => (
+                      <div key={order.id} className="border border-amber-200 bg-amber-50/40 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
+                            <span className="font-serif font-bold text-sm text-foreground">Order #{order.orderNumber}</span>
+                            <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full capitalize ${
+                              order.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' :
+                              order.status === 'shipped' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
+                            }`}>
+                              {order.status}
+                            </span>
+                          </div>
+                          <p className="text-xs text-foreground/60">
+                            Placed on {new Date(order.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            {' · '}Rs. {Number(order.totalAmount).toLocaleString()}
+                          </p>
+                          <p className="text-xs text-amber-700 font-semibold mt-1">⭐ Your review has been requested for this order</p>
+                        </div>
+                        <Link
+                          href={`/orders/${order.id}`}
+                          className="btn-lift bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-smooth flex items-center gap-1.5 shrink-0"
+                        >
+                          <Star className="w-3.5 h-3.5 fill-white" /> Leave a Review
+                        </Link>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 4: Saved Addresses */}
           {activeTab === 'addresses' && (
             <div className="bg-card border border-border/70 rounded-3xl p-6 sm:p-8 shadow-sm">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
