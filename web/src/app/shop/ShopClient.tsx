@@ -39,6 +39,7 @@ function ShopContent({ initialProducts }: { initialProducts: Product[] }) {
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([]);
   const [notification, setNotification] = useState<string | null>(null);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   const colors = [
     { name: 'Lilac', class: 'bg-[#9C7BA4]' },
@@ -194,8 +195,26 @@ function ShopContent({ initialProducts }: { initialProducts: Product[] }) {
       </div>
 
       <div className="flex flex-col lg:flex-row gap-12">
+        {/* Mobile Filters Toggle Button */}
+        <div className="lg:hidden w-full">
+          <button
+            onClick={() => setIsMobileFiltersOpen(!isMobileFiltersOpen)}
+            className="w-full flex items-center justify-between bg-card border border-border/30 rounded-2xl py-4 px-6 text-xs font-bold uppercase tracking-wider text-[#0E2147] hover:text-accent transition-smooth shadow-sm cursor-pointer"
+          >
+            <span className="flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-accent" />
+              Filters & Search
+            </span>
+            <span className="text-[10px] bg-[#0E2147]/5 text-[#0E2147] font-semibold px-2.5 py-1 rounded-full uppercase tracking-normal">
+              {isMobileFiltersOpen ? 'Hide' : 'Show'}
+            </span>
+          </button>
+        </div>
+
         {/* Sidebar Filters */}
-        <div className="w-full lg:w-68 shrink-0 flex flex-col space-y-8 bg-card border border-border/30 rounded-3xl p-8 shadow-sm">
+        <div className={`w-full lg:w-68 shrink-0 flex flex-col space-y-8 bg-card border border-border/30 rounded-3xl p-8 shadow-sm transition-smooth ${
+          isMobileFiltersOpen ? 'flex' : 'hidden lg:flex'
+        }`}>
           {/* Search Bar */}
           <div>
             <h2 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Search</h2>
