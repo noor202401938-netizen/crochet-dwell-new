@@ -49,7 +49,7 @@ export default async function Home() {
     <div className="relative min-h-screen">
       <JsonLd data={homeSchema} />
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-border/30 bg-[#FAF7F2] pt-20 md:pt-24">
+      <section className="relative overflow-hidden border-b border-border/30 bg-[#FAF7F2] pt-36 md:pt-24">
         {/* Soft Background Gradients */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_24%,rgba(139,126,200,0.16),transparent_31%),radial-gradient(circle_at_86%_28%,rgba(208,209,230,0.22),transparent_34%)]" />
 
@@ -102,7 +102,7 @@ export default async function Home() {
           </ScrollReveal>
 
           <ScrollReveal animation="fade-up" delay={250} className="order-1 flex flex-col items-start text-left lg:order-2">
-            <span className="mb-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent sm:text-xs">
+            <span className="block mb-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-accent sm:text-xs">
               Handmade. Heartmade.
             </span>
             <h1 className="max-w-[680px] text-4xl sm:text-5xl md:text-7xl font-serif font-light text-foreground leading-[1.1] tracking-tight mb-6">
