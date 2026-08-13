@@ -113,7 +113,7 @@ const sections = [
       },
       {
         subtitle: 'Opt-Out of Marketing',
-        body: 'You can opt out of receiving marketing emails at any time by clicking "Unsubscribe" in any email, or by emailing us at hello@crochetdwell.com.',
+        body: 'You can opt out of receiving marketing emails at any time by clicking "Unsubscribe" in any email, or by emailing us at crochetdwell@gmail.com.',
       },
       {
         subtitle: 'Data Portability',
@@ -128,7 +128,7 @@ const sections = [
     content: [
       {
         subtitle: 'Questions or Concerns?',
-        body: 'If you have any questions, concerns, or requests regarding this Privacy Policy or how we handle your data, please contact us:\n\nEmail: hello@crochetdwell.com\nPhone: +92 300 1234567\nAddress: Faisalabad, Pakistan\n\nWe aim to respond to all privacy-related inquiries within 5 business days.',
+        body: 'If you have any questions, concerns, or requests regarding this Privacy Policy or how we handle your data, please contact us:\n\nEmail: crochetdwell@gmail.com\nPhone: +92 300 1234567\nAddress: Faisalabad, Pakistan\n\nWe aim to respond to all privacy-related inquiries within 5 business days.',
       },
     ],
   },

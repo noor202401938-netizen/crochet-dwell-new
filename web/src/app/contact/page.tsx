@@ -121,7 +121,7 @@ export default function Contact() {
               </div>
               <div>
                 <h3 className="font-bold text-xs text-[#0E2147] uppercase tracking-wider">Email</h3>
-                <p className="text-sm text-gray-700 font-medium mt-1">hello@knotandshine.com</p>
+                <p className="text-sm text-gray-700 font-medium mt-1">crochetdwell@gmail.com</p>
                 <p className="text-[10px] text-gray-500 font-light mt-0.5">Response within 24 hours</p>
               </div>
             </div>

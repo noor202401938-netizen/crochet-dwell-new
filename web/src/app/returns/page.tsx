@@ -27,7 +27,7 @@ const steps = [
   {
     step: '01',
     title: 'Contact Us Within 7 Days',
-    desc: 'Email us at hello@crochetdwell.com or WhatsApp us at +92 300 1234567 within 7 days of receiving your order. Include your order number, a description of the issue, and clear photos of the item.',
+    desc: 'Email us at crochetdwell@gmail.com or WhatsApp us at +92 300 1234567 within 7 days of receiving your order. Include your order number, a description of the issue, and clear photos of the item.',
   },
   {
     step: '02',

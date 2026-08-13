@@ -94,7 +94,7 @@ const faqCategories = [
       },
       {
         q: 'How do I start a return?',
-        a: 'Contact us within 7 days of receiving your order via email at hello@crochetdwell.com or WhatsApp us at +92 300 1234567. Include your order number and photos of the item. Please do not ship anything back without getting our approval first.',
+        a: 'Contact us within 7 days of receiving your order via email at crochetdwell@gmail.com or WhatsApp us at +92 300 1234567. Include your order number and photos of the item. Please do not ship anything back without getting our approval first.',
       },
       {
         q: 'Do you offer refunds?',
@@ -116,7 +116,7 @@ const faqCategories = [
       },
       {
         q: 'How do I contact customer support?',
-        a: 'You can reach us via our Contact page, email us at hello@crochetdwell.com, or WhatsApp us at +92 300 1234567. We respond within 24 hours on business days (Monday to Saturday, 9AM–6PM).',
+        a: 'You can reach us via our Contact page, email us at crochetdwell@gmail.com, or WhatsApp us at +92 300 1234567. We respond within 24 hours on business days (Monday to Saturday, 9AM–6PM).',
       },
       {
         q: 'Do you offer gift wrapping?',

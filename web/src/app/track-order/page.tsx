@@ -284,7 +284,7 @@ export default function TrackOrderPage() {
               <div>
                 <p className="text-sm text-[#0E2147] font-light">
                   <strong>Need help with this order?</strong> Contact our support team at{' '}
-                  <a href="mailto:hello@crochetdwell.com" className="underline font-semibold">hello@crochetdwell.com</a>
+                  <a href="mailto:crochetdwell@gmail.com" className="underline font-semibold">crochetdwell@gmail.com</a>
                   {' '}or WhatsApp us at <strong>+92 300 1234567</strong>. Have your order number ready.
                 </p>
               </div>

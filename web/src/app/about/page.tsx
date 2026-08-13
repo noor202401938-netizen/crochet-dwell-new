@@ -45,7 +45,7 @@ export default function About() {
           <div className="space-y-4">
             <h2 id="our-story" className="text-2xl font-serif font-bold text-[#0E2147] scroll-mt-24">Our Story</h2>
             <p className="text-sm text-gray-700 leading-relaxed font-light">
-              Knot & Shine began with a simple love for creating beautiful things by hand. What started as a hobby soon grew into a dream of sharing handmade pieces that bring joy to others. Today, every item in our shop is handcrafted with care, using high-quality materials and thoughtful designs.
+              Crochet Dwell began with a simple love for creating beautiful things by hand. What started as a hobby soon grew into a dream of sharing handmade pieces that bring joy to others. Today, every item in our shop is handcrafted with care, using high-quality materials and thoughtful designs.
             </p>
           </div>
 
