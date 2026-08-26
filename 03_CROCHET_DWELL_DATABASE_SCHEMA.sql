@@ -610,54 +610,364 @@ EXECUTE FUNCTION update_orders_updated_at();
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ============================================================================
 
--- Enable RLS on sensitive tables
+-- Helper Function: Check if current authenticated user is an administrator
+-- Using SECURITY DEFINER avoids infinite recursion on the users table
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN AS $$
+BEGIN
+  RETURN EXISTS (
+    SELECT 1 FROM public.users
+    WHERE id = auth.uid() AND is_admin = TRUE AND deleted_at IS NULL
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
+
+-- 1. Enable RLS on ALL database tables
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
-ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
-ALTER TABLE customer_inquiries ENABLE ROW LEVEL SECURITY;
-ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
-ALTER TABLE addresses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE product_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cart_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE wishlist_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE addresses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE delivery_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE customer_inquiries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE admin_activity_log ENABLE ROW LEVEL SECURITY;
 
--- Users can view their own profile
-CREATE POLICY users_view_own
-ON users FOR SELECT
-USING (auth.uid() = id OR EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND is_admin = TRUE));
+-- ----------------------------------------------------------------------------
+-- 1. USERS POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS users_select_policy ON users;
+DROP POLICY IF EXISTS users_insert_policy ON users;
+DROP POLICY IF EXISTS users_update_policy ON users;
+DROP POLICY IF EXISTS users_delete_policy ON users;
+DROP POLICY IF EXISTS users_view_own ON users;
+DROP POLICY IF EXISTS users_update_own ON users;
 
--- Users can update their own profile
-CREATE POLICY users_update_own
-ON users FOR UPDATE
-USING (auth.uid() = id);
+-- Users can view their own profile; Admins can view all profiles
+CREATE POLICY users_select_policy ON users
+  FOR SELECT
+  USING (auth.uid() = id OR public.is_admin());
 
--- Users can view their own orders
-CREATE POLICY orders_view_own
-ON orders FOR SELECT
-USING (auth.uid() = user_id OR EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND is_admin = TRUE));
+-- Allow new user registration (insert own user profile) or admin creation
+CREATE POLICY users_insert_policy ON users
+  FOR INSERT
+  WITH CHECK (auth.uid() = id OR public.is_admin() OR auth.uid() IS NULL);
 
--- Users can view their own cart
-CREATE POLICY cart_view_own
-ON cart_items FOR SELECT
-USING (auth.uid() = user_id);
+-- Users can update their own profile; Admins can update any profile
+CREATE POLICY users_update_policy ON users
+  FOR UPDATE
+  USING (auth.uid() = id OR public.is_admin())
+  WITH CHECK (auth.uid() = id OR public.is_admin());
 
--- Users can manage their own cart
-CREATE POLICY cart_manage_own
-ON cart_items FOR ALL
-USING (auth.uid() = user_id);
+-- Only admins can delete user records (or trigger soft-delete)
+CREATE POLICY users_delete_policy ON users
+  FOR DELETE
+  USING (public.is_admin());
 
--- Users can view their own wishlist
-CREATE POLICY wishlist_view_own
-ON wishlist_items FOR SELECT
-USING (auth.uid() = user_id);
+-- ----------------------------------------------------------------------------
+-- 2. PRODUCT CATEGORIES POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS product_categories_select_policy ON product_categories;
+DROP POLICY IF EXISTS product_categories_admin_policy ON product_categories;
 
--- Users can manage their own wishlist
-CREATE POLICY wishlist_manage_own
-ON wishlist_items FOR ALL
-USING (auth.uid() = user_id);
+-- Anyone can view active categories; Admins can view all
+CREATE POLICY product_categories_select_policy ON product_categories
+  FOR SELECT
+  USING (is_active = TRUE OR public.is_admin());
 
--- Users can view approved reviews
-CREATE POLICY reviews_view_approved
-ON reviews FOR SELECT
-USING (is_approved = TRUE OR auth.uid() = user_id OR EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND is_admin = TRUE));
+-- Only admins can create, update, or delete categories
+CREATE POLICY product_categories_admin_policy ON product_categories
+  FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 3. PRODUCTS POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS products_select_policy ON products;
+DROP POLICY IF EXISTS products_admin_policy ON products;
+
+-- Anyone can view active & non-deleted products; Admins can view all products
+CREATE POLICY products_select_policy ON products
+  FOR SELECT
+  USING ((is_active = TRUE AND deleted_at IS NULL) OR public.is_admin());
+
+-- Only admins can create, update, or delete products
+CREATE POLICY products_admin_policy ON products
+  FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 4. CART ITEMS POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS cart_items_select_policy ON cart_items;
+DROP POLICY IF EXISTS cart_items_manage_policy ON cart_items;
+DROP POLICY IF EXISTS cart_view_own ON cart_items;
+DROP POLICY IF EXISTS cart_manage_own ON cart_items;
+
+-- Users can view their own cart items; Admins can view all
+CREATE POLICY cart_items_select_policy ON cart_items
+  FOR SELECT
+  USING (auth.uid() = user_id OR public.is_admin());
+
+-- Users can insert, update, delete their own cart items
+CREATE POLICY cart_items_manage_policy ON cart_items
+  FOR ALL
+  USING (auth.uid() = user_id OR public.is_admin())
+  WITH CHECK (auth.uid() = user_id OR public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 5. WISHLIST ITEMS POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS wishlist_items_select_policy ON wishlist_items;
+DROP POLICY IF EXISTS wishlist_items_manage_policy ON wishlist_items;
+DROP POLICY IF EXISTS wishlist_view_own ON wishlist_items;
+DROP POLICY IF EXISTS wishlist_manage_own ON wishlist_items;
+
+-- Users can view their own wishlist items; Admins can view all
+CREATE POLICY wishlist_items_select_policy ON wishlist_items
+  FOR SELECT
+  USING (auth.uid() = user_id OR public.is_admin());
+
+-- Users can manage their own wishlist items
+CREATE POLICY wishlist_items_manage_policy ON wishlist_items
+  FOR ALL
+  USING (auth.uid() = user_id OR public.is_admin())
+  WITH CHECK (auth.uid() = user_id OR public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 6. ADDRESSES POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS addresses_select_policy ON addresses;
+DROP POLICY IF EXISTS addresses_manage_policy ON addresses;
+
+-- Users can view their own saved addresses; Admins can view all
+CREATE POLICY addresses_select_policy ON addresses
+  FOR SELECT
+  USING (auth.uid() = user_id OR public.is_admin());
+
+-- Users can manage (insert/update/delete) their own saved addresses
+CREATE POLICY addresses_manage_policy ON addresses
+  FOR ALL
+  USING (auth.uid() = user_id OR public.is_admin())
+  WITH CHECK (auth.uid() = user_id OR public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 7. ORDERS POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS orders_select_policy ON orders;
+DROP POLICY IF EXISTS orders_insert_policy ON orders;
+DROP POLICY IF EXISTS orders_update_policy ON orders;
+DROP POLICY IF EXISTS orders_delete_policy ON orders;
+DROP POLICY IF EXISTS orders_view_own ON orders;
+
+-- Users can view their own orders; Admins can view all orders
+CREATE POLICY orders_select_policy ON orders
+  FOR SELECT
+  USING (auth.uid() = user_id OR public.is_admin());
+
+-- Authenticated users or guest checkout can create orders
+CREATE POLICY orders_insert_policy ON orders
+  FOR INSERT
+  WITH CHECK (auth.uid() = user_id OR user_id IS NULL OR public.is_admin());
+
+-- Admins can update order status/details; Customers can cancel pending orders
+CREATE POLICY orders_update_policy ON orders
+  FOR UPDATE
+  USING (auth.uid() = user_id OR public.is_admin())
+  WITH CHECK (auth.uid() = user_id OR public.is_admin());
+
+-- Only admins can delete/archive orders
+CREATE POLICY orders_delete_policy ON orders
+  FOR DELETE
+  USING (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 8. ORDER ITEMS POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS order_items_select_policy ON order_items;
+DROP POLICY IF EXISTS order_items_insert_policy ON order_items;
+DROP POLICY IF EXISTS order_items_admin_policy ON order_items;
+
+-- Users can view order items for orders they own; Admins can view all
+CREATE POLICY order_items_select_policy ON order_items
+  FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM orders
+      WHERE orders.id = order_items.order_id
+      AND (orders.user_id = auth.uid() OR public.is_admin())
+    )
+  );
+
+-- Users or checkout service can insert items into their own order
+CREATE POLICY order_items_insert_policy ON order_items
+  FOR INSERT
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM orders
+      WHERE orders.id = order_items.order_id
+      AND (orders.user_id = auth.uid() OR orders.user_id IS NULL OR public.is_admin())
+    )
+  );
+
+-- Only admins can modify or remove existing order items
+CREATE POLICY order_items_admin_policy ON order_items
+  FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 9. DELIVERY TRACKING POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS delivery_tracking_select_policy ON delivery_tracking;
+DROP POLICY IF EXISTS delivery_tracking_admin_policy ON delivery_tracking;
+
+-- Users can view tracking for their own orders; Admins can view all
+CREATE POLICY delivery_tracking_select_policy ON delivery_tracking
+  FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM orders
+      WHERE orders.id = delivery_tracking.order_id
+      AND (orders.user_id = auth.uid() OR public.is_admin())
+    )
+  );
+
+-- Only admins can manage delivery tracking updates
+CREATE POLICY delivery_tracking_admin_policy ON delivery_tracking
+  FOR ALL
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 10. REVIEWS POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS reviews_select_policy ON reviews;
+DROP POLICY IF EXISTS reviews_insert_policy ON reviews;
+DROP POLICY IF EXISTS reviews_update_policy ON reviews;
+DROP POLICY IF EXISTS reviews_delete_policy ON reviews;
+DROP POLICY IF EXISTS reviews_view_approved ON reviews;
+
+-- Anyone can view approved reviews; Authors can view their own reviews; Admins can view all
+CREATE POLICY reviews_select_policy ON reviews
+  FOR SELECT
+  USING (is_approved = TRUE OR auth.uid() = user_id OR public.is_admin());
+
+-- Authenticated users can write a review under their own user ID
+CREATE POLICY reviews_insert_policy ON reviews
+  FOR INSERT
+  WITH CHECK (auth.uid() = user_id OR public.is_admin());
+
+-- Users can edit their own reviews; Admins can approve, reject, or respond
+CREATE POLICY reviews_update_policy ON reviews
+  FOR UPDATE
+  USING (auth.uid() = user_id OR public.is_admin())
+  WITH CHECK (auth.uid() = user_id OR public.is_admin());
+
+-- Users can delete their own reviews; Admins can delete any review
+CREATE POLICY reviews_delete_policy ON reviews
+  FOR DELETE
+  USING (auth.uid() = user_id OR public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 11. CUSTOMER INQUIRIES POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS customer_inquiries_select_policy ON customer_inquiries;
+DROP POLICY IF EXISTS customer_inquiries_insert_policy ON customer_inquiries;
+DROP POLICY IF EXISTS customer_inquiries_manage_policy ON customer_inquiries;
+
+-- Users can view their own submitted inquiries; Admins can view all
+CREATE POLICY customer_inquiries_select_policy ON customer_inquiries
+  FOR SELECT
+  USING (auth.uid() = user_id OR public.is_admin());
+
+-- Anyone (guests or logged-in users) can submit an inquiry
+CREATE POLICY customer_inquiries_insert_policy ON customer_inquiries
+  FOR INSERT
+  WITH CHECK (TRUE);
+
+-- Admins can update/respond to inquiries; Users can update their own open inquiries
+CREATE POLICY customer_inquiries_manage_policy ON customer_inquiries
+  FOR UPDATE
+  USING (auth.uid() = user_id OR public.is_admin())
+  WITH CHECK (auth.uid() = user_id OR public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 12. ADMIN ACTIVITY LOG POLICIES
+-- ----------------------------------------------------------------------------
+DROP POLICY IF EXISTS admin_activity_log_select_policy ON admin_activity_log;
+DROP POLICY IF EXISTS admin_activity_log_insert_policy ON admin_activity_log;
+
+-- Only admins can view the activity audit log
+CREATE POLICY admin_activity_log_select_policy ON admin_activity_log
+  FOR SELECT
+  USING (public.is_admin());
+
+-- Admins can create log entries
+CREATE POLICY admin_activity_log_insert_policy ON admin_activity_log
+  FOR INSERT
+  WITH CHECK (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 13. RETURN REQUESTS POLICIES
+-- ----------------------------------------------------------------------------
+ALTER TABLE return_requests ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS return_requests_select_policy ON return_requests;
+DROP POLICY IF EXISTS return_requests_insert_policy ON return_requests;
+DROP POLICY IF EXISTS return_requests_manage_policy ON return_requests;
+DROP POLICY IF EXISTS return_requests_delete_policy ON return_requests;
+
+-- Users can view return requests for their own orders; Admins can view all
+CREATE POLICY return_requests_select_policy ON return_requests
+  FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM orders
+      WHERE orders.id = return_requests.order_id
+      AND (orders.user_id = auth.uid() OR public.is_admin())
+    )
+  );
+
+-- Users can submit return requests for their own orders
+CREATE POLICY return_requests_insert_policy ON return_requests
+  FOR INSERT
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM orders
+      WHERE orders.id = return_requests.order_id
+      AND (orders.user_id = auth.uid() OR orders.user_id IS NULL OR public.is_admin())
+    )
+  );
+
+-- Admins can update status / refund / comments; Users can update pending requests
+CREATE POLICY return_requests_manage_policy ON return_requests
+  FOR UPDATE
+  USING (
+    EXISTS (
+      SELECT 1 FROM orders
+      WHERE orders.id = return_requests.order_id
+      AND (orders.user_id = auth.uid() OR public.is_admin())
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM orders
+      WHERE orders.id = return_requests.order_id
+      AND (orders.user_id = auth.uid() OR public.is_admin())
+    )
+  );
+
+-- Only admins can delete return requests
+CREATE POLICY return_requests_delete_policy ON return_requests
+  FOR DELETE
+  USING (public.is_admin());
+
 
 -- ============================================================================
 -- SEED DATA (OPTIONAL)
