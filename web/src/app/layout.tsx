@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Geist, Geist_Mono, Cormorant_Garamond, Alex_Brush } from "next/font/google";
 import "./globals.css";
 
@@ -109,10 +108,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <RootLayoutClient>{children}</RootLayoutClient>
-        <Script
+        <script
           src="https://chattermate.ai/widget/v1/loader.js"
           data-agent="agt_554abe6e314da7eeac4cdcfd"
-          strategy="afterInteractive"
+          async
         />
       </body>
     </html>
